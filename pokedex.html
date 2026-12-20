@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokédex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E8EDF3;--panel:#fff;--ink:#101828;--mute:#5B6678;--line:#D3DAE4;--red:#E3350D;--bar:#EEF2F7;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#111622;--panel:#1A2131;--ink:#E8ECF4;--mute:#97A3B8;--line:#2C364A;--bar:#252E42;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Sora,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--red);color:#fff;padding:14px 16px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.bar{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+h1{font-size:1.5rem;font-weight:800;margin:0;display:flex;align-items:center;gap:12px;letter-spacing:-.01em}
+.lens{width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#bfe6ff,#2E86DE 55%,#0b3d78);flex:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:260px;justify-content:flex-end}
+input[type=search],select{font:inherit;font-size:.9rem;padding:8px 12px;border-radius:8px;border:2px solid transparent;background:#fff;color:#101828;min-width:0}
+input[type=search]{flex:1 1 180px}
+:focus-visible{outline:3px solid #FFD43B;outline-offset:2px}
+.sw{display:flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;user-select:none}
+main{max-width:1200px;margin:0 auto;padding:14px 16px 60px}
+#count{color:var(--mute);font-size:.85rem;margin:2px 0 12px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 8px 10px;text-align:center;cursor:pointer;font:inherit;color:inherit;content-visibility:auto;contain-intrinsic-size:190px}
+.card:hover{border-color:var(--red)}
+.card img{width:96px;height:96px;image-rendering:pixelated;display:block;margin:0 auto}
+.num{font-size:.72rem;color:var(--mute)}
+.nm{font-weight:600;font-size:.88rem;margin:0 0 4px}
+.t{display:inline-block;color:#fff;font-size:.7rem;font-weight:600;padding:1px 9px;border-radius:99px;margin:1px}
+.msg{padding:40px 10px;text-align:center;color:var(--mute)}
+dialog{border:0;padding:0;border-radius:14px;width:min(780px,95vw);max-height:92vh;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(8,12,20,.6)}
+.dh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+.dh h2{margin:0;font-size:1.25rem;flex:1}
+.dh small{display:block;font-weight:400;color:var(--mute);font-size:.78rem}
+.ib{font:inherit;border:1px solid var(--line);background:var(--bar);color:var(--ink);border-radius:8px;padding:5px 11px;cursor:pointer}
+.body{padding:16px}
+.arts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.art{background:var(--bar);border-radius:10px;text-align:center;padding:8px}
+.art img.big{width:100%;max-width:240px;aspect-ratio:1;object-fit:contain}
+.art b{font-size:.8rem;display:block}
+.px img{width:72px;height:72px;image-rendering:pixelated}
+.art.sh{background:linear-gradient(135deg,var(--bar),color-mix(in srgb,#FFD43B 28%,var(--bar)))}
+h3{font-size:.95rem;margin:20px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0;font-size:.85rem}
+.row>span:first-child{min-width:74px;color:var(--mute)}
+.st{display:grid;grid-template-columns:42px 38px 1fr;gap:8px;align-items:center;font-size:.85rem;margin:4px 0}
+.st i{display:block;height:9px;border-radius:5px;background:var(--bar);overflow:hidden}
+.st i u{display:block;height:100%;border-radius:5px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kv div{background:var(--bar);border-radius:8px;padding:6px 10px;font-size:.85rem}
+.kv span{display:block;color:var(--mute);font-size:.72rem}
+.evo{display:flex;align-items:center;gap:6px}
+.evo .kids{display:flex;flex-direction:column;gap:6px}
+.evo .kids>.evo:before,.evo>.kids:before{content:""}
+.ev{background:none;border:1px solid var(--line);border-radius:10px;padding:2px 6px;cursor:pointer;font:inherit;color:inherit;text-align:center;font-size:.72rem}
+.ev img{width:56px;height:56px;image-rendering:pixelated;display:block}
+.ev.cur{border-color:var(--red);border-width:2px}
+.arrow{color:var(--mute)}
+.chip{background:var(--bar);border-radius:6px;padding:2px 9px;font-size:.78rem;display:inline-block;margin:2px}
+.flav{font-size:.9rem;max-width:68ch}
+.tag{background:var(--red);color:#fff;border-radius:6px;padding:1px 8px;font-size:.72rem;font-weight:600;margin-left:6px;vertical-align:middle}
+
+:root{--scr:#C9E4CF}@media (prefers-color-scheme:dark){:root{--scr:#1D2F2A}}
+main{margin:14px auto;background:var(--scr);border:10px solid #232838;border-radius:18px 18px 44px 18px;box-shadow:inset 0 0 40px rgba(0,0,0,.2);min-height:60vh}
+#tabs{max-width:1200px;margin:10px auto -16px;display:flex;gap:6px;padding-top:2px}
+#tabs button{font:inherit;font-weight:600;border:0;padding:7px 18px;border-radius:8px 8px 0 0;background:rgba(0,0,0,.25);color:#fff;cursor:pointer}
+#tabs .on{background:var(--bg);color:var(--red)}
+body:not([data-tab=mons]):not([data-tab=moves]) .mf{display:none}
+body:not([data-tab=mons]) .mm{display:none}
+body:not([data-tab=moves]) .mc{display:none}
+.card.tx>div{margin-bottom:6px}
+.card.tx{text-align:left;padding:12px;font-weight:600;font-size:.9rem}
+.card:active{transform:scale(.97)}
+.gb{display:inline-flex;align-items:center;gap:8px;margin:3px;padding-right:10px;border-radius:6px;background:var(--bar);font-size:.78rem;overflow:hidden;border:1px solid var(--line)}
+.gb i{font-style:normal;background:var(--c);color:#fff;font-weight:800;font-size:.7rem;padding:7px 9px 7px 7px;min-width:36px;text-align:center;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+details{margin:4px 0}summary{cursor:pointer}
+.loc{font-size:.82rem;padding:3px 0 3px 12px;border-left:3px solid var(--line);margin:3px 0 3px 8px}.loc span{color:var(--mute)}
+.chip.ab{border:0;cursor:pointer;font:inherit;font-size:.78rem;color:var(--ink);text-decoration:underline dotted}
+.ev.mg{border-style:dashed;border-color:var(--red)}
+.mv{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+</style>
+</head>
+<body data-tab="mons">
+<header><div class="bar">
+  <h1><span class="lens"></span>Pokédex</h1>
+  <div class="ctl">
+    <input type="search" id="q" placeholder="Search name or number" aria-label="Search by name or number" autocomplete="off">
+    <select id="ft" class="mf" aria-label="Filter by type"><option value="">All types</option></select>
+    <select id="fg" class="mf" aria-label="Filter by generation"><option value="">All generations</option></select>
+    <select id="fc" class="mc" aria-label="Filter by category"><option value="">All categories</option><option value="physical">Physical</option><option value="special">Special</option><option value="status">Status</option></select>
+    <select id="fs" class="mm" aria-label="Sort"><option value="">Sort: Number</option><option value="az">Sort: A to Z</option><option value="za">Sort: Z to A</option></select>
+    <select id="fm" class="mm" aria-label="Filter by markers"><option value="">All Pokémon</option><option value="fav">★ Favorites</option><option value="caught">✓ Caught</option><option value="missing">Not caught</option></select>
+    <button class="ib" id="rnd">Random</button>
+    <label class="sw"><input type="checkbox" id="shiny"> Shiny</label>
+  </div>
+</div>
+<nav id="tabs"><button data-tab="mons" class="on">Pokédex</button><button data-tab="abilities">Abilities</button><button data-tab="items">Items</button><button data-tab="moves">Moves</button><button data-tab="mega">Mega</button></nav></header>
+<main>
+  <div id="count">Loading Pokémon…</div>
+  <div id="grid"></div>
+</main>
+<dialog id="dlg"><div id="dc"></div></dialog>
+
+<script>
+const API='https://pokeapi.co/api/v2/';
+const SPR='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+const px=(id,s)=>`${SPR}${s?'shiny/':''}${id}.png`;
+const art=(id,s)=>`${SPR}other/official-artwork/${s?'shiny/':''}${id}.png`;
+const TYPES=['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
+const C={normal:'#7F8171',fire:'#E0561C',water:'#3B7DD8',electric:'#C99A00',grass:'#3F9A3F',ice:'#4FA9B8',fighting:'#B3382B',poison:'#8E44AD',ground:'#A9803A',flying:'#6A82D6',psychic:'#D6457A',bug:'#7E9B1C',rock:'#8C7B3A',ghost:'#5B4A8C',dragon:'#5A3FD0',dark:'#4E3F37',steel:'#6E8396',fairy:'#C45C9B'};
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX'];
+const VORDER=['red','blue','yellow','gold','silver','crystal','ruby','sapphire','emerald','firered','leafgreen','diamond','pearl','platinum','heartgold','soulsilver','black','white','black-2','white-2','x','y','omega-ruby','alpha-sapphire','sun','moon','ultra-sun','ultra-moon','lets-go-pikachu','lets-go-eevee','sword','shield','brilliant-diamond','shining-pearl','legends-arceus','scarlet','violet'];
+const VG={'red-blue':['red','blue'],'yellow':['yellow'],'gold-silver':['gold','silver'],'crystal':['crystal'],'ruby-sapphire':['ruby','sapphire'],'emerald':['emerald'],'firered-leafgreen':['firered','leafgreen'],'diamond-pearl':['diamond','pearl'],'platinum':['platinum'],'heartgold-soulsilver':['heartgold','soulsilver'],'black-white':['black','white'],'black-2-white-2':['black-2','white-2'],'x-y':['x','y'],'omega-ruby-alpha-sapphire':['omega-ruby','alpha-sapphire'],'sun-moon':['sun','moon'],'ultra-sun-ultra-moon':['ultra-sun','ultra-moon'],'lets-go-pikachu-lets-go-eevee':['lets-go-pikachu','lets-go-eevee'],'sword-shield':['sword','shield'],'brilliant-diamond-and-shining-pearl':['brilliant-diamond','shining-pearl'],'legends-arceus':['legends-arceus'],'scarlet-violet':['scarlet','violet']};
+const EXTRA_VG=['colosseum','xd','the-isle-of-armor','the-crown-tundra','the-teal-mask','the-indigo-disk'];
+const SL={hp:'HP',attack:'Atk',defense:'Def','special-attack':'SpA','special-defense':'SpD',speed:'Spe'};
+const $=s=>document.querySelector(s);
+const cap=s=>s.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
+const vname=v=>cap(v.replace('lets-go','let\'s-go').replace('let\'s','lets')).replace('Lets Go','Let\u2019s Go');
+const pill=t=>`<span class="t" style="background:${C[t]}">${cap(t)}</span>`;
+const cache=new Map();
+const get=u=>{if(!cache.has(u))cache.set(u,fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{cache.delete(u);throw e}));return cache.get(u)};
+const idOf=u=>+u.split('/').filter(Boolean).pop();
+
+let all=[],tmap={},gmap={},tdata={},mtype={},mgen={},mcls={};
+
+async function init(){
+  try{
+    const [sp,...rest]=await Promise.all([get(API+'pokemon-species?limit=2000'),...TYPES.map(t=>get(API+'type/'+t)),...ROMAN.map((_,i)=>get(API+'generation/'+(i+1)))]);
+    all=sp.results.map(r=>({id:idOf(r.url),name:r.name})).sort((a,b)=>a.id-b.id);
+    const ids=new Set(all.map(p=>p.id)),tmp={};
+    rest.slice(0,18).forEach((d,i)=>{tdata[TYPES[i]]=d;d.pokemon.forEach(p=>{const id=idOf(p.pokemon.url);if(ids.has(id))(tmp[id]=tmp[id]||[]).push([p.slot,TYPES[i]])})});
+    for(const id in tmp)tmap[id]=tmp[id].sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    rest.slice(18).forEach((g,i)=>{g.pokemon_species.forEach(s=>gmap[idOf(s.url)]=i+1);g.moves.forEach(m=>mgen[m.name]=i+1)});
+    TYPES.forEach(t=>tdata[t].moves.forEach(m=>mtype[m.name]=t));
+  }catch(e){
+    $('#count').innerHTML='Could not reach PokeAPI. Check your internet connection and <a href="">reload</a>.';return;
+  }
+  $('#ft').innerHTML+=TYPES.map(t=>`<option value="${t}">${cap(t)}</option>`).join('');
+  $('#fg').innerHTML+=ROMAN.map((r,i)=>`<option value="${i+1}">Generation ${r}</option>`).join('');
+  render();
+  if(location.hash)openHash();
+}
+
+function renderMons(){
+  const q=$('#q').value.trim().toLowerCase().replace(/^#/,''),ft=$('#ft').value,fg=$('#fg').value,sh=$('#shiny').checked;
+  const list0=all.filter(p=>(!q||p.name.includes(q)||String(p.id)===q||String(p.id).padStart(4,'0').includes(q)&&/^\d+$/.test(q))&&(!ft||(tmap[p.id]||[]).includes(ft))&&(!fg||gmap[p.id]==fg)&&mk(p.id)),fs=$('#fs').value,list=fs==='az'?[...list0].sort((a,b)=>a.name.localeCompare(b.name)):fs==='za'?[...list0].sort((a,b)=>b.name.localeCompare(a.name)):list0;
+  $('#count').textContent=`${list.length} of ${all.length} Pokémon`;
+  $('#grid').innerHTML=list.length?list.map(p=>`<button class="card" data-id="${p.id}"><img loading="lazy" src="${px(p.id,sh)}" alt="${sh?'Shiny ':''}${cap(p.name)}" width="96" height="96"><div class="num">#${String(p.id).padStart(4,'0')}${mark(p.id)}</div><p class="nm">${cap(p.name)}</p>${(tmap[p.id]||[]).map(pill).join('')}</button>`).join(''):'<div class="msg">No Pokémon match. Try a different name, number or filter.</div>';
+}
+['q','ft','fg','fc','fm','fs','shiny'].forEach(i=>$('#'+i).addEventListener(i==='q'?'input':'change',render));
+$('#rnd').addEventListener('click',()=>{location.hash=1+Math.floor(Math.random()*all.length)});
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const d=c.dataset;if(d.ab)showAb(d.ab);else if(d.mv)showMv(d.mv);else if(d.item)showItem(d.item);else location.hash=d.id});
+
+function matchups(types){
+  const m={};
+  TYPES.forEach(a=>{let x=1;types.forEach(d=>{const r=tdata[d].damage_relations;
+    if(r.double_damage_from.some(t=>t.name===a))x*=2;
+    if(r.half_damage_from.some(t=>t.name===a))x*=.5;
+    if(r.no_damage_from.some(t=>t.name===a))x*=0});m[a]=x});
+  const strong=new Set();types.forEach(t=>tdata[t].damage_relations.double_damage_to.forEach(x=>strong.add(x.name)));
+  return {m,strong:[...strong]};
+}
+const grp=(m,f)=>TYPES.filter(t=>f(m[t]));
+const mrow=(l,a)=>a.length?`<div class="row"><span>${l}</span>${a.map(pill).join('')}</div>`:'';
+
+let CUR,MGS={};
+function evoHtml(n,cur){
+  const id=idOf(n.species.url);
+  const me=`<button class="ev ${id===cur&&CUR===cur?'cur':''}" data-go="${id}"><img src="${px(id)}" alt="" loading="lazy">${cap(n.species.name)}</button>`;
+  const mg=(MGS[id]||[]).map(m=>`<div class="evo"><button class="ev mg ${m.id===CUR?'cur':''}" data-go="${m.id}"><img src="${px(m.id)}" alt="" loading="lazy">${cap(m.n.replace(/(.*)-(mega.*)/,'$2-$1'))}</button></div>`).join('');
+  const k=mg+n.evolves_to.map(x=>evoHtml(x,cur)).join('');
+  return k?`<div class="evo">${me}<span class="arrow">›</span><div class="kids">${k}</div></div>`:`<div class="evo">${me}</div>`;
+}
+const statCol=v=>v<50?'#D6453D':v<80?'#E8932B':v<110?'#9DBB2E':v<140?'#3FA05A':'#2AA6B8';
+
+async function show(id){
+  const dlg=$('#dlg'),dc=$('#dc');
+  if(!dlg.open)dlg.showModal();
+  dc.innerHTML='<div class="msg">Loading…</div>';
+  try{
+    const p=await get(API+'pokemon/'+id);const s=await get(p.species.url);const sid=idOf(p.species.url);CUR=id;
+    const types=p.types.sort((a,b)=>a.slot-b.slot).map(t=>t.type.name);
+    const {m,strong}=matchups(types);
+    let evo='';try{const ec=await get(s.evolution_chain.url);const nms=[];(function w(n){nms.push(n.species.name);n.evolves_to.forEach(w)})(ec.chain);
+      (await Promise.all(nms.map(n=>get(API+'pokemon-species/'+n)))).forEach(x=>MGS[x.id]=x.varieties.filter(v=>/-mega/.test(v.pokemon.name)).map(v=>({id:idOf(v.pokemon.url),n:v.pokemon.name})));
+      evo=evoHtml(ec.chain,sid)}catch(e){}
+    const gs=new Set();
+    p.game_indices.forEach(g=>gs.add(g.version.name));
+    s.flavor_text_entries.forEach(f=>gs.add(f.version.name));
+    p.moves.forEach(mv=>mv.version_group_details.forEach(d=>{const n=d.version_group.name;(VG[n]||[]).forEach(v=>gs.add(v));if(EXTRA_VG.includes(n))gs.add(n)}));
+    const games=[...gs].sort((a,b)=>{const x=VORDER.indexOf(a),y=VORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
+    const en=s.flavor_text_entries.filter(f=>f.language.name==='en').pop();
+    const genus=(s.genera.find(g=>g.language.name==='en')||{}).genus||'';
+    const total=p.stats.reduce((a,b)=>a+b.base_stat,0);
+    const nm=cap(p.name);
+    const forms=s.varieties.filter(v=>v.pokemon.name!==p.name&&!/-mega/.test(v.pokemon.name)).map(v=>({id:idOf(v.pokemon.url),n:v.pokemon.name}));
+    const held=[...new Set(p.held_items.map(h=>h.item.name))];
+    const vgs=new Set(p.moves.flatMap(m=>m.version_group_details.map(d=>d.version_group.name)));
+    const lv=Object.keys(VG).filter(k=>vgs.has(k)).pop();
+    const lm=lv?p.moves.map(m=>{const d=m.version_group_details.find(x=>x.version_group.name===lv&&x.move_learn_method.name==='level-up');return d&&[d.level_learned_at,m.move.name]}).filter(Boolean).sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])):[];
+    const cry=p.cries&&p.cries.latest;
+    const lmap={},oth={machine:new Set(),egg:new Set(),tutor:new Set(),other:new Set()};
+    p.moves.forEach(m=>m.version_group_details.forEach(d=>{const t=d.move_learn_method.name;if(t==='level-up')lmap[m.move.name]=d.level_learned_at;else oth[['machine','egg','tutor'].includes(t)?t:'other'].add(m.move.name)}));
+    const lvl=Object.entries(lmap).sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0]));
+    const mvb=n=>`<button class="chip ab" style="border-left:4px solid ${C[mtype[n]]||'transparent'}" data-mv="${n}">${cap(n)}</button>`;
+    const sect=(t,a,o)=>a.length?`<details ${o?'open':''}><summary><b>${t}</b> <span class="num">${a.length}</span></summary><div class="mv">${a.join('')}</div></details>`:'';
+    const msec=!p.moves.length?'':`<h3>Moves <span class="chip">${p.moves.length} learnable across all games</span></h3>`+sect('Level up',lvl.map(([n,l])=>`<span>${l?'Lv '+l:'Evolve'} ${mvb(n)}</span>`),1)+sect('TM / HM',[...oth.machine].sort().map(mvb))+sect('Egg moves',[...oth.egg].sort().map(mvb))+sect('Tutor',[...oth.tutor].sort().map(mvb))+sect('Other',[...oth.other].sort().map(mvb))+'<p class="num">Levels come from the newest game that lists the move. Tap a move to open it in the Move dex.</p>';
+    const hid=p.abilities.sort((a,b)=>a.slot-b.slot);
+    const eggs=s.egg_groups.map(e=>cap(e.name)).join(', ')||'None';
+    const gr=s.gender_rate<0?'Genderless':`${100-s.gender_rate*12.5}% male, ${s.gender_rate*12.5}% female`;
+    const tag=s.is_legendary?'<span class="tag">Legendary</span>':s.is_mythical?'<span class="tag">Mythical</span>':'';
+    dc.innerHTML=`
+    <div class="dh"><button class="ib" data-go="${id-1}" ${id<=1||id>10000?'disabled':''} aria-label="Previous Pokémon">‹</button>
+      <h2>${nm}${tag}<small>#${String(id).padStart(4,'0')} · ${genus} · Generation ${ROMAN[(gmap[sid]||1)-1]}</small></h2>
+      <button class="ib" data-go="${id+1}" ${id>=all.length?'disabled':''} aria-label="Next Pokémon">›</button>
+      <button class="ib" data-mk="fav">${M.fav.has(id)?'★':'☆'}</button><button class="ib" data-mk="caught">${M.caught.has(id)?'✓ Caught':'Mark caught'}</button><button class="ib" id="x" aria-label="Close">✕</button></div>
+    <div class="body">
+      <div class="arts">
+        <div class="art"><b>Normal</b><img class="big" src="${art(id)}" alt="${nm} official artwork" onerror="this.src='${px(id)}'"><div class="px"><img src="${px(id)}" alt="${nm} sprite"><img src="${SPR}back/${id}.png" alt="${nm} back sprite" onerror="this.remove()"></div></div>
+        <div class="art sh"><b>Shiny ✦</b><img class="big" src="${art(id,1)}" alt="Shiny ${nm} official artwork" onerror="this.src='${px(id,1)}'"><div class="px"><img src="${px(id,1)}" alt="Shiny ${nm} sprite"><img src="${SPR}back/shiny/${id}.png" alt="Shiny ${nm} back sprite" onerror="this.remove()"></div></div>
+      </div>
+      <h3>Type</h3><div>${types.map(pill).join('')}</div>
+      <h3>Weak to</h3>${mrow('×4',grp(m,x=>x===4))}${mrow('×2',grp(m,x=>x===2))||''}
+      <h3>Resists</h3>${mrow('×½',grp(m,x=>x===.5))}${mrow('×¼',grp(m,x=>x===.25))}${mrow('Immune',grp(m,x=>x===0))}${grp(m,x=>x<1).length?'':'<div class="row">Nothing</div>'}
+      <h3>Hits super effectively (by its own types)</h3><div>${strong.map(pill).join('')||'None'}</div>
+      <h3>Base stats <span class="chip">Total ${total}</span></h3>
+      ${p.stats.map(x=>`<div class="st"><span>${SL[x.stat.name]}</span><b>${x.base_stat}</b><i><u style="width:${Math.min(100,x.base_stat/255*100)}%;background:${statCol(x.base_stat)}"></u></i></div>`).join('')}
+      <h3>Details ${cry?`<button class="ib" data-cry="${cry}">🔊 Cry</button>`:''}</h3>
+      <div class="kv">
+        <div><span>Height</span>${p.height/10} m</div><div><span>Weight</span>${p.weight/10} kg</div>
+        <div><span>Base experience</span>${p.base_experience??'—'}</div><div><span>Catch rate</span>${s.capture_rate}</div>
+        <div><span>Base friendship</span>${s.base_happiness??'—'}</div><div><span>Growth rate</span>${cap(s.growth_rate.name)}</div>
+        <div><span>Egg groups</span>${eggs}</div><div><span>Hatch counter</span>${s.hatch_counter??'—'}</div>
+        <div><span>Gender</span>${gr}</div><div><span>Habitat</span>${s.habitat?cap(s.habitat.name):'—'}</div>
+        <div><span>Color / Shape</span>${s.color?cap(s.color.name):'—'} / ${s.shape?cap(s.shape.name):'—'}</div>
+      </div>
+      <h3>Abilities</h3><div>${hid.map(a=>`<button class="chip ab" data-ab="${a.ability.name}">${cap(a.ability.name)}${a.is_hidden?' (hidden)':''}</button>`).join('')}</div>
+      ${evo?`<h3>Evolution</h3>${evo}`:''}
+      ${forms.length?`<h3>Other forms</h3><div class="evo" style="flex-wrap:wrap">${forms.map(f=>`<button class="ev" data-go="${f.id}"><img src="${px(f.id)}" alt="" loading="lazy">${cap(f.n)}</button>`).join('')}</div>`:''}
+      ${held.length?`<h3>Held items in the wild</h3><div>${held.map(h=>`<button class="chip ab" data-item="${h}">${cap(h)}</button>`).join('')}</div>`:''}
+      ${msec}
+      <h3>Appears in</h3><div>${games.length?games.map(gb).join(''):'No game data'}</div><h3>Where to find it</h3><div id="enc" class="num">Loading spawn locations…</div>
+      <p class="num" style="margin-top:6px">Built from move lists and Pokédex entries, so spin-offs and Pokémon HOME are not listed.</p>
+      ${en?`<h3>Pokédex entry</h3><p class="flav">${en.flavor_text.replace(/[\n\f]/g,' ')}<br><span class="num">${vname(en.version.name)}</span></p>`:''}
+    </div>`;
+    dlg.scrollTop=0;loadEnc(p.id);
+  }catch(e){
+    dc.innerHTML=`<div class="dh"><h2>Something went wrong</h2><button class="ib" id="x" aria-label="Close">✕</button></div><div class="msg">Could not load this Pokémon. Check your connection and try again.</div>`;
+  }
+}
+$('#dc').addEventListener('click',e=>{
+  if(e.target.closest('#x'))return $('#dlg').close();
+  const ab=e.target.closest('[data-ab]');if(ab)return showAb(ab.dataset.ab);
+  const mvb2=e.target.closest('[data-mv]');if(mvb2)return showMv(mvb2.dataset.mv);
+  const it=e.target.closest('[data-item]');if(it)return showItem(it.dataset.item);
+  const cr=e.target.closest('[data-cry]');if(cr){new Audio(cr.dataset.cry).play().catch(()=>{});return}
+  const m=e.target.closest('[data-mk]');if(m){const k=m.dataset.mk,id=+location.hash.slice(1);M[k].has(id)?M[k].delete(id):M[k].add(id);saveM();m.textContent=k==='fav'?(M.fav.has(id)?'★':'☆'):(M.caught.has(id)?'✓ Caught':'Mark caught');if(tab==='mons')renderMons();return}
+  const g=e.target.closest('[data-go]');if(g&&!g.disabled)location.hash=g.dataset.go;
+});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')e.target.close()});
+$('#dlg').addEventListener('close',()=>history.replaceState(null,'',location.pathname+location.search));
+function openHash(){const id=+location.hash.slice(1);if(id>=1&&id<=all.length){if(tab!=='mons')setTab('mons');show(id)}else if(id>10000){if(tab!=='mega'&&tab!=='mons')setTab('mons');show(id)}}
+addEventListener('hashchange',()=>{if(all.length)openHash()});
+addEventListener('keydown',e=>{if(!$('#dlg').open)return;const id=+location.hash.slice(1);if(e.key==='ArrowRight'&&id<all.length)location.hash=id+1;if(e.key==='ArrowLeft'&&id>1)location.hash=id-1});
+
+const GC={red:'#D2312C',blue:'#2B5BC4',yellow:'#D9B400',gold:'#C9A227',silver:'#8E97A5',crystal:'#4DAAD0',ruby:'#B5242C',sapphire:'#2556A8',emerald:'#1F9A55',firered:'#E4572E',leafgreen:'#4FAE4A',diamond:'#6E9BD8',pearl:'#D894AE',platinum:'#7A808B',heartgold:'#D8A93A',soulsilver:'#9AA4B2',black:'#2B2B2B',white:'#9AA1A9','black-2':'#3A3A3A','white-2':'#8E959D',x:'#2A6FB3',y:'#C8314B','omega-ruby':'#A81E24','alpha-sapphire':'#1F4C9A',sun:'#E27A10',moon:'#3E4DA8','ultra-sun':'#EE7B14','ultra-moon':'#2D3A9A','lets-go-pikachu':'#C9A20E','lets-go-eevee':'#A9701F',sword:'#2AA1C8',shield:'#C8254E','brilliant-diamond':'#5A88C8','shining-pearl':'#C8809A','legends-arceus':'#6B5B3E',scarlet:'#D23B2A',violet:'#6B3FA0',colosseum:'#5B4A8C',xd:'#3C2F66'};
+const gb=v=>`<span class="gb" style="--c:${GC[v]||'#667085'}"><i>${v.startsWith('lets-go')?'LG':v.split('-').map(w=>w[0]).join('').toUpperCase().slice(0,3)}</i>${vname(v)}</span>`;
+let M={fav:new Set(),caught:new Set()};
+try{const x=JSON.parse(localStorage.getItem('dex')||'{}');M.fav=new Set(x.fav||[]);M.caught=new Set(x.caught||[])}catch(e){}
+const saveM=()=>{try{localStorage.setItem('dex',JSON.stringify({fav:[...M.fav],caught:[...M.caught]}))}catch(e){}};
+const mark=id=>(M.fav.has(id)?' ★':'')+(M.caught.has(id)?' ✓':'');
+const mk=id=>{const f=$('#fm').value;return !f||(f==='fav'&&M.fav.has(id))||(f==='caught'&&M.caught.has(id))||(f==='missing'&&!M.caught.has(id))};
+let tab='mons',AB,IT,MG,MV;
+async function ensure(){try{
+  if(tab==='abilities'&&!AB)AB=(await get(API+'ability?limit=1000')).results.map(r=>r.name);
+  if(tab==='items'&&!IT)IT=(await get(API+'item?limit=3000')).results.map(r=>r.name);
+  if(tab==='moves'&&!MV){const l=(await get(API+'move?limit=2000')).results.map(r=>r.name);
+    (await Promise.all(['physical','special','status'].map(c=>get(API+'move-damage-class/'+c)))).forEach(d=>d.moves.forEach(m=>mcls[m.name]=d.name));MV=l}
+  if(tab==='mega'&&!MG)MG=(await get(API+'pokemon?limit=3000')).results.filter(r=>/-mega/.test(r.name)).map(r=>({id:idOf(r.url),name:r.name}));
+}catch(e){$('#count').textContent='Could not load this dex. Check your connection.';return false}return true}
+async function render(){
+  if(!all.length||!(await ensure()))return;
+  if(tab==='mons')return renderMons();
+  const q=$('#q').value.trim().toLowerCase().replace(/ /g,'-'),sh=$('#shiny').checked;
+  let h='',n=0;
+  if(tab==='abilities'){const l=AB.filter(a=>a.includes(q));n=l.length;h=l.map(a=>`<button class="card tx" data-ab="${a}">${cap(a)}</button>`).join('')}
+  if(tab==='moves'){const ft=$('#ft').value,fg=$('#fg').value,fc=$('#fc').value;const l=MV.filter(a=>a.includes(q)&&(!ft||mtype[a]===ft)&&(!fg||mgen[a]==fg)&&(!fc||mcls[a]===fc));n=l.length;h=l.map(a=>`<button class="card tx" data-mv="${a}"><div>${cap(a)}</div>${mtype[a]?pill(mtype[a]):''}${mcls[a]?`<span class="chip">${cap(mcls[a])}</span>`:''}</button>`).join('')}
+  if(tab==='items'){const l=IT.filter(a=>a.includes(q));n=l.length;h=l.slice(0,400).map(a=>`<button class="card" data-item="${a}"><img loading="lazy" style="width:48px;height:48px;margin:20px auto 10px" src="${SPR}items/${a}.png" alt="" onerror="this.style.opacity=.2"><p class="nm">${cap(a)}</p></button>`).join('')}
+  if(tab==='mega'){const l=MG.filter(a=>a.name.includes(q));n=l.length;h=l.map(p=>`<button class="card" data-id="${p.id}"><img loading="lazy" src="${px(p.id,sh)}" alt="${cap(p.name)}" width="96" height="96"><p class="nm">${cap(p.name.replace(/(.*)-(mega.*)/,'$2-$1'))}</p></button>`).join('')}
+  $('#count').textContent=`${n} ${tab==='mega'?'Mega Evolutions':tab}${tab==='items'&&n>400?' (showing 400, search to narrow)':''}`;
+  $('#grid').innerHTML=n?h:'<div class="msg">Nothing matches that search.</div>';
+}
+function setTab(t){tab=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#q').placeholder=t==='mons'?'Search name or number':'Search '+t;$('#q').value='';render()}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
+const eng=a=>(a.find(x=>x.language.name==='en')||{});
+const pl=(arr)=>arr.map(p=>`<button class="ev" data-go="${p.id}"><img src="${px(p.id)}" alt="" loading="lazy">${cap(p.n)}${p.h?'<br>(hidden)':''}</button>`).join(' ');
+function shell(t,sub,body){$('#dc').innerHTML=`<div class="dh"><h2>${t}<small>${sub}</small></h2><button class="ib" id="x" aria-label="Close">✕</button></div><div class="body">${body}</div>`;$('#dlg').scrollTop=0}
+async function showAb(n){
+  if(tab!=='abilities')setTab('abilities');
+  if(!$('#dlg').open)$('#dlg').showModal();$('#dc').innerHTML='<div class="msg">Loading…</div>';
+  try{const a=await get(API+'ability/'+n);
+    const ps=a.pokemon.map(p=>({id:idOf(p.pokemon.url),h:p.is_hidden,n:p.pokemon.name})).filter(p=>p.id<=all.length);
+    const f=a.flavor_text_entries.filter(x=>x.language.name==='en').pop();
+    shell(cap(n),'Ability · Generation '+a.generation.name.split('-')[1].toUpperCase(),`<p class="flav">${eng(a.effect_entries).effect||'No description available.'}</p>${f?`<p class="num">In game: ${f.flavor_text.replace(/\s+/g,' ')}</p>`:''}<h3>Pokémon with this ability (${ps.length})</h3><div>${pl(ps)}</div>`);
+  }catch(e){shell('Something went wrong','','<div class="msg">Could not load this ability. Check your connection and try again.</div>')}
+}
+async function showItem(n){
+  if(tab!=='items')setTab('items');
+  if(!$('#dlg').open)$('#dlg').showModal();$('#dc').innerHTML='<div class="msg">Loading…</div>';
+  try{const i=await get(API+'item/'+n);
+    const ps=i.held_by_pokemon.map(p=>({id:idOf(p.pokemon.url),n:p.pokemon.name})).filter(p=>p.id<=all.length);
+    const f=i.flavor_text_entries.filter(x=>x.language.name==='en').pop();
+    shell(cap(n),cap(i.category.name)+(i.cost?' · ₽'+i.cost:''),`<div style="text-align:center"><img src="${i.sprites.default||''}" alt="" style="width:64px;height:64px;image-rendering:pixelated"></div><p class="flav">${eng(i.effect_entries).effect||(f?f.text:'No description available.')}</p>${i.attributes.length?`<div>${i.attributes.map(a=>`<span class="chip">${cap(a.name)}</span>`).join('')}</div>`:''}${ps.length?`<h3>Found held by wild Pokémon</h3><div>${pl(ps)}</div>`:''}`);
+  }catch(e){shell('Something went wrong','','<div class="msg">Could not load this item. Check your connection and try again.</div>')}
+}
+async function showMv(n){
+  if(tab!=='moves')setTab('moves');
+  if(!$('#dlg').open)$('#dlg').showModal();$('#dc').innerHTML='<div class="msg">Loading…</div>';
+  try{const m=await get(API+'move/'+n);
+    const ps=m.learned_by_pokemon.map(p=>({id:idOf(p.url),n:p.name})).filter(p=>p.id<=all.length).sort((a,b)=>a.id-b.id);
+    const f0=m.flavor_text_entries.filter(x=>x.language.name==='en').pop();const ef=(eng(m.effect_entries).effect||(f0?f0.flavor_text.replace(/\s+/g,' '):'No description available.')).replace(/\$effect_chance/g,m.effect_chance);
+    const f=m.flavor_text_entries.filter(x=>x.language.name==='en').pop();
+    shell(cap(n),'Move · Generation '+m.generation.name.split('-')[1].toUpperCase(),`<div>${pill(m.type.name)} <span class="chip">${cap(m.damage_class.name)}</span></div><div class="kv" style="margin-top:10px"><div><span>Power</span>${m.power??'—'}</div><div><span>Accuracy</span>${m.accuracy?m.accuracy+'%':'—'}</div><div><span>PP</span>${m.pp??'—'}</div><div><span>Priority</span>${m.priority}</div><div><span>Target</span>${cap(m.target.name)}</div></div><p class="flav">${ef}</p>${f?`<p class="num">In game: ${f.flavor_text.replace(/\s+/g,' ')}</p>`:''}<h3>Learned by ${ps.length} Pokémon</h3><div>${pl(ps)}</div>`);
+  }catch(e){shell('Something went wrong','','<div class="msg">Could not load this move. Check your connection and try again.</div>')}
+}
+async function loadEnc(pid){
+  const el=$('#enc');if(!el)return;
+  try{const e=await get(API+'pokemon/'+pid+'/encounters'),by={};
+    e.forEach(a=>a.version_details.forEach(v=>(by[v.version.name]=by[v.version.name]||[]).push({a:a.location_area.name,d:v.encounter_details})));
+    const vs=Object.keys(by).sort((a,b)=>{const x=VORDER.indexOf(a),y=VORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
+    if(!$('#enc'))return;
+    el.className='';
+    el.innerHTML=vs.length?vs.map(v=>`<details><summary>${gb(v)} <span class="num">${by[v].length} area${by[v].length>1?'s':''}</span></summary>${by[v].map(x=>{const d=x.d;return `<div class="loc">${cap(x.a.replace(/-area$/,''))} <span>${[...new Set(d.map(z=>z.method.name))].map(cap).join(', ')} · Lv ${Math.min(...d.map(z=>z.min_level))}–${Math.max(...d.map(z=>z.max_level))} · up to ${Math.max(...d.map(z=>z.chance))}%</span></div>`}).join('')}</details>`).join(''):'<span class="num">No wild spawn data. It may be a starter, gift, trade, evolution or form.</span>';
+  }catch(e){el.textContent='Could not load spawn locations.'}
+}
+init();
+</script>
+</body>
+</html>
