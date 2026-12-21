@@ -98,7 +98,7 @@ details{margin:4px 0}summary{cursor:pointer}
     <select id="fg" class="mf" aria-label="Filter by generation"><option value="">All generations</option></select>
     <select id="fr" class="mg" aria-label="Filter by region"><option value="">All regions</option></select>
     <select id="fv" class="mg" aria-label="Filter by game"><option value="">All games</option></select>
-    <select id="fk" class="mg" aria-label="Filter by method"><option value="">Gifts and gift eggs</option><option value="gift">Gift Pokémon</option><option value="gift-egg">Gift eggs</option></select>
+    <select id="fk" class="mg" aria-label="Filter by method"><option value="">Gifts, eggs and events</option><option value="gift">Gift Pokémon</option><option value="gift-egg">Gift eggs</option><option value="event">Event distributions</option></select>
     <select id="fc" class="mc" aria-label="Filter by category"><option value="">All categories</option><option value="physical">Physical</option><option value="special">Special</option><option value="status">Status</option></select>
     <select id="fs" class="mm" aria-label="Sort"><option value="">Sort: Number</option><option value="az">Sort: A to Z</option><option value="za">Sort: Z to A</option></select>
     <select id="fm" class="mm" aria-label="Filter by markers"><option value="">All Pokémon</option><option value="fav">★ Favorites</option><option value="caught">✓ Caught</option><option value="missing">Not caught</option></select>
@@ -106,7 +106,7 @@ details{margin:4px 0}summary{cursor:pointer}
     <label class="sw"><input type="checkbox" id="shiny"> Shiny</label>
   </div>
 </div>
-<nav id="tabs"><button data-tab="mons" class="on">Pokédex</button><button data-tab="abilities">Abilities</button><button data-tab="items">Items</button><button data-tab="moves">Moves</button><button data-tab="gifts">Gifts</button><button data-tab="mega">Mega</button></nav></header>
+<nav id="tabs"><button data-tab="mons" class="on">Pokédex</button><button data-tab="abilities">Abilities</button><button data-tab="items">Items</button><button data-tab="moves">Moves</button><button data-tab="gifts">Gifts &amp; Events</button><button data-tab="mega">Mega</button></nav></header>
 <main>
   <div id="count">Loading Pokémon…</div>
   <div id="grid"></div>
@@ -126,11 +126,11 @@ const VG={'red-blue':['red','blue'],'yellow':['yellow'],'gold-silver':['gold','s
 const EXTRA_VG=['colosseum','xd','the-isle-of-armor','the-crown-tundra','the-teal-mask','the-indigo-disk'];
 const SL={hp:'HP',attack:'Atk',defense:'Def','special-attack':'SpA','special-defense':'SpD',speed:'Spe'};
 const $=s=>document.querySelector(s);
-const cap=s=>s.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
+const cap=s=>s.split('-').map(w=>w?w[0].toUpperCase()+w.slice(1):'').join(' ');
 const vname=v=>cap(v.replace('lets-go','let\'s-go').replace('let\'s','lets')).replace('Lets Go','Let\u2019s Go');
 const pill=t=>`<span class="t" style="background:${C[t]}">${cap(t)}</span>`;
 const cache=new Map();
-const get=u=>{if(!cache.has(u))cache.set(u,fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{cache.delete(u);throw e}));return cache.get(u)};
+const get=u=>{if(!cache.has(u))cache.set(u,fetch(u,AbortSignal.timeout?{signal:AbortSignal.timeout(25000)}:{}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{cache.delete(u);throw e}));return cache.get(u)};
 const idOf=u=>+u.split('/').filter(Boolean).pop();
 
 let all=[],tmap={},gmap={},tdata={},mtype={},mgen={},mcls={};
@@ -144,13 +144,14 @@ async function init(){
     for(const id in tmp)tmap[id]=tmp[id].sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
     rest.slice(18).forEach((g,i)=>{g.pokemon_species.forEach(s=>gmap[idOf(s.url)]=i+1);g.moves.forEach(m=>mgen[m.name]=i+1)});
     TYPES.forEach(t=>tdata[t].moves.forEach(m=>mtype[m.name]=t));
+    if(Object.keys(mtype).length)MV=Object.keys(mtype).sort();
   }catch(e){
     $('#count').innerHTML='Could not reach PokeAPI. Check your internet connection and <a href="">reload</a>.';return;
   }
   $('#ft').innerHTML+=TYPES.map(t=>`<option value="${t}">${cap(t)}</option>`).join('');
   $('#fg').innerHTML+=ROMAN.map((r,i)=>`<option value="${i+1}">Generation ${r}</option>`).join('');
   $('#fr').innerHTML+=Object.keys(REG).map(r=>`<option value="${r}">${cap(r)}</option>`).join('');$('#fv').innerHTML+=VORDER.concat(['colosseum','xd']).map(v=>`<option value="${v}">${vname(v)}</option>`).join('');
-  render();
+  render();loadCls();
   if(location.hash)openHash();
 }
 
@@ -305,13 +306,13 @@ async function render(){
   if(tab==='items'){const l=IT.filter(a=>a.includes(q));n=l.length;h=l.slice(0,400).map(a=>`<button class="card" data-item="${a}"><img loading="lazy" style="width:48px;height:48px;margin:20px auto 10px" src="${SPR}items/${a}.png" alt="" onerror="this.style.opacity=.2"><p class="nm">${cap(a)}</p></button>`).join('')}
   if(tab==='gifts'){
     const rg=$('#fr').value,fv=$('#fv').value,fk=$('#fk').value,qq=q.replace(/^#/,'');
-    const l=GF.filter(g=>(!qq||nmOf(g[0]).includes(qq)||String(g[0])===qq)&&(!fv||g[1]===fv)&&(!rg||vreg[g[1]]===rg)&&(!fk||g[5]===fk))
+    const l=GF.concat(EVT).filter(g=>(!qq||nmOf(g[0]).includes(qq)||String(g[0])===qq)&&(!fv||g[1]===fv)&&(!rg||vreg[g[1]]===rg)&&(!fk||g[5]===fk))
       .sort((a,b)=>(VORDER.indexOf(a[1])+1||99)-(VORDER.indexOf(b[1])+1||99)||a[0]-b[0]);
     n=l.length;let cur='';
     h=l.map(g=>{const [id,v,area,lo,hi,m]=g;let t='';if(v!==cur){cur=v;t=`<h3 class="gh">${gb(v)} <span class="num">${cap(vreg[v]||'')}</span></h3>`}
-      return t+`<button class="card" data-id="${id}"><img loading="lazy" src="${px(id,sh)}" alt="${cap(nmOf(id))}" width="96" height="96"><div class="num">#${String(id).padStart(4,'0')}</div><p class="nm">${cap(nmOf(id))}</p><p class="ar">${cap(area.replace(/-area$/,''))}</p><span class="chip">${m==='gift-egg'?'Gift egg':'Gift'} · Lv ${lo===hi?lo:lo+'–'+hi}</span></button>`}).join('')}
+      return t+`<button class="card" data-id="${id}"><img loading="lazy" src="${px(id,sh)}" alt="${cap(nmOf(id))}" width="96" height="96"><div class="num">#${String(id).padStart(4,'0')}</div><p class="nm">${cap(nmOf(id))}</p><p class="ar">${m==='event'?area:cap(area.replace(/-area$/,''))}</p><span class="chip">${m==='event'?'Event':m==='gift-egg'?'Gift egg':'Gift'}${lo?' · Lv '+(lo===hi?lo:lo+'–'+hi):''}</span></button>`}).join('')}
   if(tab==='mega'){const l=MG.filter(a=>a.name.includes(q));n=l.length;h=l.map(p=>`<button class="card" data-id="${p.id}"><img loading="lazy" src="${px(p.id,sh)}" alt="${cap(p.name)}" width="96" height="96"><p class="nm">${cap(p.name.replace(/(.*)-(mega.*)/,'$2-$1'))}</p></button>`).join('')}
-  $('#count').textContent=`${n} ${tab==='mega'?'Mega Evolutions':tab}${tab==='items'&&n>400?' (showing 400, search to narrow)':''}${tab==='gifts'&&gstate<2?` (scanning ${Math.min(gdone,all.length)}/${all.length})`:''}`;
+  $('#count').textContent=`${n} ${tab==='mega'?'Mega Evolutions':tab==='gifts'?'gifts and events':tab}${tab==='items'&&n>400?' (showing 400, search to narrow)':''}${tab==='gifts'&&gstate<2?` (scanning ${Math.min(gdone,all.length)}/${all.length})`:''}`;
   $('#grid').innerHTML=n?h:'<div class="msg">Nothing matches that search.</div>';
 }
 function setTab(t){tab=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#q').placeholder=t==='mons'?'Search name or number':'Search '+t;$('#q').value='';render()}
@@ -361,6 +362,32 @@ const REG={kanto:['red','blue','yellow','firered','leafgreen','lets-go-pikachu',
 const vreg={};Object.entries(REG).forEach(([r,a])=>a.forEach(v=>vreg[v]=r));
 const nmOf=id=>(all[id-1]||{}).name||'';
 let GF=[],gdone=0,gstate=0;
+// Hand-curated event distributions (PokeAPI has no event data): [dex id, games, event, year, level or 0]
+const EVT=[
+[251,['crystal'],'GS Ball event (Japan)',2001,30],
+[385,['ruby','sapphire'],'Bonus disc distribution',2003,5],
+[386,['firered','leafgreen'],'Aurora Ticket',2004,30],
+[249,['firered','leafgreen','emerald'],'Mystic Ticket',2005,70],
+[250,['firered','leafgreen','emerald'],'Mystic Ticket',2005,70],
+[151,['emerald'],'Old Sea Map',2005,30],
+[380,['emerald'],'Eon Ticket',2005,30],
+[381,['emerald'],'Eon Ticket',2005,30],
+[490,['diamond','pearl','platinum'],'Pokémon Ranger Manaphy egg',2007,1],
+[491,['diamond','pearl','platinum'],'Member Card (Newmoon Island)',2007,0],
+[492,['diamond','pearl','platinum'],'Oak\u2019s Letter (Flower Sky Gratitude)',2008,30],
+[493,['diamond','pearl','platinum','heartgold','soulsilver'],'Azure Flute event',2009,0],
+[494,['black','white'],'Liberty Pass (Liberty Garden)',2011,15],
+[648,['black','white','black-2','white-2'],'Meloetta distribution',2011,50],
+[647,['black-2','white-2'],'Movie distribution',2012,15],
+[649,['black-2','white-2'],'Movie distribution',2013,50],
+[719,['x','y'],'Movie distribution',2014,50],
+[720,['omega-ruby','alpha-sapphire'],'Movie distribution',2015,50],
+[721,['omega-ruby','alpha-sapphire'],'Movie distribution',2016,70],
+[801,['sun','moon'],'Magearna QR distribution',2016,50],
+[802,['sun','moon','ultra-sun','ultra-moon'],'Marshadow distribution',2017,50],
+[807,['ultra-sun','ultra-moon'],'Zeraora Mystery Gift',2018,50],
+[893,['sword','shield'],'Movie distribution',2020,60]
+].flatMap(([id,vs,e,y,l])=>vs.map(v=>[id,v,e+' ('+y+')',l,l,'event']));
 function loadGifts(){
   if(gstate)return;gstate=1;
   try{const c=JSON.parse(localStorage.getItem('giftsv1')||'null');if(c&&c.n===all.length){GF=c.d;gdone=c.n;gstate=2;return}}catch(e){}
