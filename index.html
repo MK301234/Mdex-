@@ -110,6 +110,8 @@ details{margin:4px 0}summary{cursor:pointer}
 <script>
 const API='https://pokeapi.co/api/v2/';
 const SPR='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+const ITM='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/';
+const NOIMG="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='9' fill='none' stroke='%239aa5b8' stroke-width='2' stroke-dasharray='3 3'/%3E%3C/svg%3E";
 const px=(id,s)=>`${SPR}${s?'shiny/':''}${id}.png`;
 const art=(id,s)=>`${SPR}other/official-artwork/${s?'shiny/':''}${id}.png`;
 const TYPES=['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
@@ -295,7 +297,7 @@ async function render(){
   let h='',n=0;
   if(tab==='abilities'){const l=AB.filter(a=>a.includes(q));n=l.length;h=l.map(a=>`<button class="card tx" data-ab="${a}">${cap(a)}</button>`).join('')}
   if(tab==='moves'){const ft=$('#ft').value,fg=$('#fg').value,fc=$('#fc').value;const l=MV.filter(a=>a.includes(q)&&(!ft||mtype[a]===ft)&&(!fg||mgen[a]==fg)&&(!fc||mcls[a]===fc));n=l.length;h=l.map(a=>`<button class="card tx" data-mv="${a}"><div>${cap(a)}</div>${mtype[a]?pill(mtype[a]):''}${mcls[a]?`<span class="chip">${cap(mcls[a])}</span>`:''}</button>`).join('')}
-  if(tab==='items'){const l=IT.filter(a=>a.includes(q));n=l.length;h=l.slice(0,400).map(a=>`<button class="card" data-item="${a}"><img loading="lazy" style="width:48px;height:48px;margin:20px auto 10px" src="${SPR}items/${a}.png" alt="" onerror="this.style.opacity=.2"><p class="nm">${cap(a)}</p></button>`).join('')}
+  if(tab==='items'){const l=IT.filter(a=>a.includes(q));n=l.length;h=l.slice(0,400).map(a=>`<button class="card" data-item="${a}"><img loading="lazy" style="width:60px;height:60px;margin:18px auto 8px" src="${ITM}${a}.png" alt="" onerror="this.onerror=null;this.src=NOIMG"><p class="nm">${cap(a)}</p></button>`).join('')}
   if(tab==='mega'){const l=MG.filter(a=>a.name.includes(q));n=l.length;h=l.map(p=>`<button class="card" data-id="${p.id}"><img loading="lazy" src="${px(p.id,sh)}" alt="${cap(p.name)}" width="96" height="96"><p class="nm">${cap(p.name.replace(/(.*)-(mega.*)/,'$2-$1'))}</p></button>`).join('')}
   $('#count').textContent=`${n} ${tab==='mega'?'Mega Evolutions':tab}${tab==='items'&&n>400?' (showing 400, search to narrow)':''}`;
   $('#grid').innerHTML=n?h:'<div class="msg">Nothing matches that search.</div>';
@@ -320,7 +322,7 @@ async function showItem(n){
   try{const i=await get(API+'item/'+n);
     const ps=i.held_by_pokemon.map(p=>({id:idOf(p.pokemon.url),n:p.pokemon.name})).filter(p=>p.id<=all.length);
     const f=i.flavor_text_entries.filter(x=>x.language.name==='en').pop();
-    shell(cap(n),cap(i.category.name)+(i.cost?' · ₽'+i.cost:''),`<div style="text-align:center"><img src="${i.sprites.default||''}" alt="" style="width:64px;height:64px;image-rendering:pixelated"></div><p class="flav">${eng(i.effect_entries).effect||(f?f.text:'No description available.')}</p>${i.attributes.length?`<div>${i.attributes.map(a=>`<span class="chip">${cap(a.name)}</span>`).join('')}</div>`:''}${ps.length?`<h3>Found held by wild Pokémon</h3><div>${pl(ps)}</div>`:''}`);
+    shell(cap(n),cap(i.category.name)+(i.cost?' · ₽'+i.cost:''),`<div style="text-align:center"><img src="${i.sprites.default||NOIMG}" alt="${cap(n)}" style="width:90px;height:90px;image-rendering:pixelated" onerror="this.onerror=null;this.src=NOIMG"></div><p class="flav">${eng(i.effect_entries).effect||(f?f.text:'No description available.')}</p>${i.attributes.length?`<div>${i.attributes.map(a=>`<span class="chip">${cap(a.name)}</span>`).join('')}</div>`:''}${ps.length?`<h3>Found held by wild Pokémon</h3><div>${pl(ps)}</div>`:''}`);
   }catch(e){shell('Something went wrong','','<div class="msg">Could not load this item. Check your connection and try again.</div>')}
 }
 async function showMv(n){
