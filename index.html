@@ -70,7 +70,9 @@ main{margin:14px auto;background:var(--scr);border:10px solid #232838;border-rad
 #tabs::-webkit-scrollbar{display:none}
 #tabs button{font:inherit;font-weight:600;border:0;padding:7px 14px;flex:none;border-radius:8px 8px 0 0;background:rgba(0,0,0,.25);color:#fff;cursor:pointer}
 #tabs .on{background:var(--bg);color:var(--red)}
-body:not([data-tab=mons]):not([data-tab=moves]) .mf{display:none}
+body:not([data-tab=mons]):not([data-tab=moves]):not([data-tab=items]) .mf{display:none}
+body[data-tab=items] #ft{display:none}
+body:not([data-tab=items]) .mi{display:none}
 body:not([data-tab=mons]) .mm{display:none}
 body:not([data-tab=moves]) .mc{display:none}
 .card.tx>div{margin-bottom:6px}
@@ -93,6 +95,7 @@ details{margin:4px 0}summary{cursor:pointer}
     <input type="search" id="q" placeholder="Search name or number" aria-label="Search by name or number" autocomplete="off">
     <select id="ft" class="mf" aria-label="Filter by type"><option value="">All types</option></select>
     <select id="fg" class="mf" aria-label="Filter by generation"><option value="">All generations</option></select>
+    <select id="fq" class="mi" aria-label="Filter by item category"><option value="">All items</option></select>
     <select id="fc" class="mc" aria-label="Filter by category"><option value="">All categories</option><option value="physical">Physical</option><option value="special">Special</option><option value="status">Status</option></select>
     <select id="fs" class="mm" aria-label="Sort"><option value="">Sort: Number</option><option value="az">Sort: A to Z</option><option value="za">Sort: Z to A</option></select>
     <select id="fm" class="mm" aria-label="Filter by markers"><option value="">All Pokémon</option><option value="fav">★ Favorites</option><option value="caught">✓ Caught</option><option value="missing">Not caught</option></select>
@@ -156,7 +159,7 @@ function renderMons(){
   $('#count').textContent=`${list.length} of ${all.length} Pokémon`;
   $('#grid').innerHTML=list.length?list.map(p=>`<button class="card" data-id="${p.id}"><img loading="lazy" src="${px(p.id,sh)}" alt="${sh?'Shiny ':''}${cap(p.name)}" width="96" height="96"><div class="num">#${String(p.id).padStart(4,'0')}${mark(p.id)}</div><p class="nm">${cap(p.name)}</p>${(tmap[p.id]||[]).map(pill).join('')}</button>`).join(''):'<div class="msg">No Pokémon match. Try a different name, number or filter.</div>';
 }
-['q','ft','fg','fc','fm','fs','shiny'].forEach(i=>$('#'+i).addEventListener(i==='q'?'input':'change',render));
+['q','ft','fg','fc','fq','fm','fs','shiny'].forEach(i=>$('#'+i).addEventListener(i==='q'?'input':'change',render));
 $('#rnd').addEventListener('click',()=>{location.hash=1+Math.floor(Math.random()*all.length)});
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const d=c.dataset;if(d.ab)showAb(d.ab);else if(d.mv)showMv(d.mv);else if(d.item)showItem(d.item);else location.hash=d.id});
 
@@ -282,7 +285,7 @@ const mk=id=>{const f=$('#fm').value;return !f||(f==='fav'&&M.fav.has(id))||(f==
 let tab='mons',AB,IT,MG,MV;
 async function ensure(){try{
   if(tab==='abilities'&&!AB)AB=(await get(API+'ability?limit=1000')).results.map(r=>r.name);
-  if(tab==='items'&&!IT)IT=(await get(API+'item?limit=3000')).results.map(r=>r.name);
+  if(tab==='items'){if(!IT)IT=(await get(API+'item?limit=5000')).results.map(r=>r.name);loadItemCats()}
   if(tab==='moves'&&!MV){MV=(await get(API+'move?limit=2000')).results.map(r=>r.name);loadCls()}
   if(tab==='mega'&&!MG)MG=(await get(API+'pokemon?limit=3000')).results.filter(r=>/-mega/.test(r.name)).map(r=>({id:idOf(r.url),name:r.name}));
 }catch(e){$('#grid').innerHTML='';$('#count').innerHTML='Could not load this dex. Check your connection. <button class="ib" id="retry">Retry</button>';return false}return true}
@@ -297,9 +300,11 @@ async function render(){
   let h='',n=0;
   if(tab==='abilities'){const l=AB.filter(a=>a.includes(q));n=l.length;h=l.map(a=>`<button class="card tx" data-ab="${a}">${cap(a)}</button>`).join('')}
   if(tab==='moves'){const ft=$('#ft').value,fg=$('#fg').value,fc=$('#fc').value;const l=MV.filter(a=>a.includes(q)&&(!ft||mtype[a]===ft)&&(!fg||mgen[a]==fg)&&(!fc||mcls[a]===fc));n=l.length;h=l.map(a=>`<button class="card tx" data-mv="${a}"><div>${cap(a)}</div>${mtype[a]?pill(mtype[a]):''}${mcls[a]?`<span class="chip">${cap(mcls[a])}</span>`:''}</button>`).join('')}
-  if(tab==='items'){const l=IT.filter(a=>a.includes(q));n=l.length;h=l.slice(0,400).map(a=>`<button class="card" data-item="${a}"><img loading="lazy" style="width:60px;height:60px;margin:18px auto 8px" src="${ITM}${a}.png" alt="" onerror="this.onerror=null;this.src=NOIMG"><p class="nm">${cap(a)}</p></button>`).join('')}
+  if(tab==='items'){const fg=$('#fg').value,fq=$('#fq').value;if(fg)scanItems();
+    const l=IT.filter(a=>a.includes(q)&&(!fg||(IGEN[a]||[]).includes(+fg))&&(!fq||(fq.startsWith('p:')?CPK[ICAT[a]]===fq.slice(2):ICAT[a]===fq)));
+    n=l.length;h=l.map(a=>`<button class="card" data-item="${a}"><img loading="lazy" style="width:60px;height:60px;margin:18px auto 8px" src="${ITM}${a}.png" alt="" onerror="this.onerror=null;this.src=NOIMG"><p class="nm">${cap(a)}</p></button>`).join('')}
   if(tab==='mega'){const l=MG.filter(a=>a.name.includes(q));n=l.length;h=l.map(p=>`<button class="card" data-id="${p.id}"><img loading="lazy" src="${px(p.id,sh)}" alt="${cap(p.name)}" width="96" height="96"><p class="nm">${cap(p.name.replace(/(.*)-(mega.*)/,'$2-$1'))}</p></button>`).join('')}
-  $('#count').textContent=`${n} ${tab==='mega'?'Mega Evolutions':tab}${tab==='items'&&n>400?' (showing 400, search to narrow)':''}`;
+  $('#count').textContent=`${n} ${tab==='mega'?'Mega Evolutions':tab}${tab==='items'&&$('#fg').value&&igs<2?` (checking generations ${Math.min(igdone,IT.length)}/${IT.length})`:''}`;
   $('#grid').innerHTML=n?h:'<div class="msg">Nothing matches that search.</div>';
 }
 function setTab(t){tab=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#q').placeholder=t==='mons'?'Search name or number':'Search '+t;$('#q').value='';render()}
@@ -316,13 +321,39 @@ async function showAb(n){
     shell(cap(n),'Ability · Generation '+a.generation.name.split('-')[1].toUpperCase(),`<p class="flav">${eng(a.effect_entries).effect||'No description available.'}</p>${f?`<p class="num">In game: ${f.flavor_text.replace(/\s+/g,' ')}</p>`:''}<h3>Pokémon with this ability (${ps.length})</h3><div>${pl(ps)}</div>`);
   }catch(e){shell('Something went wrong','','<div class="msg">Could not load this ability. Check your connection and try again.</div>')}
 }
+const POCKETS={misc:'Other items',medicine:'Medicine',pokeballs:'Poké Balls',machines:'TMs & HMs',berries:'Berries',mail:'Mail',battle:'Battle items',key:'Key items'};
+let ICAT={},CPK={},icatState=0,IGEN={},igs=0,igdone=0;
+async function loadItemCats(){
+  if(icatState)return;icatState=1;
+  try{
+    const pk=await Promise.all(Object.keys(POCKETS).map(p=>get(API+'item-pocket/'+p)));
+    const cats=pk.flatMap(p=>p.categories.map(c=>({n:c.name,p:p.name})));
+    (await Promise.all(cats.map(c=>get(API+'item-category/'+c.n)))).forEach((d,i)=>{CPK[d.name]=cats[i].p;d.items.forEach(x=>ICAT[x.name]=d.name)});
+    $('#fq').innerHTML='<option value="">All items</option>'+Object.keys(POCKETS).map(p=>`<optgroup label="${POCKETS[p]}"><option value="p:${p}">All ${POCKETS[p].toLowerCase()}</option>${cats.filter(c=>c.p===p).map(c=>`<option value="${c.n}">${cap(c.n)}</option>`).join('')}</optgroup>`).join('');
+    icatState=2;if(tab==='items')render();
+  }catch(e){icatState=0}
+}
+function scanItems(){
+  if(igs)return;igs=1;
+  try{const c=JSON.parse(localStorage.getItem('itemgenv1')||'null');if(c&&c.n===IT.length){IGEN=c.d;igs=2;igdone=c.n;return}}catch(e){}
+  let fails=0;
+  (async()=>{
+    for(let i=0;i<IT.length;i+=25){
+      await Promise.all(IT.slice(i,i+25).map(async n=>{try{const r=await fetch(API+'item/'+n);if(!r.ok)throw 0;const d=await r.json();IGEN[n]=[...new Set(d.game_indices.map(g=>ROMAN.indexOf(g.generation.name.split('-')[1].toUpperCase())+1))]}catch(e){fails++}}));
+      igdone=i+25;if(tab==='items'&&(i/25)%4===0)render();
+    }
+    igs=2;igdone=IT.length;
+    if(!fails)try{localStorage.setItem('itemgenv1',JSON.stringify({n:IT.length,d:IGEN}))}catch(e){}
+    if(tab==='items')render();
+  })();
+}
 async function showItem(n){
   if(tab!=='items')setTab('items');
   if(!$('#dlg').open)$('#dlg').showModal();$('#dc').innerHTML='<div class="msg">Loading…</div>';
   try{const i=await get(API+'item/'+n);
     const ps=i.held_by_pokemon.map(p=>({id:idOf(p.pokemon.url),n:p.pokemon.name})).filter(p=>p.id<=all.length);
     const f=i.flavor_text_entries.filter(x=>x.language.name==='en').pop();
-    shell(cap(n),cap(i.category.name)+(i.cost?' · ₽'+i.cost:''),`<div style="text-align:center"><img src="${i.sprites.default||NOIMG}" alt="${cap(n)}" style="width:90px;height:90px;image-rendering:pixelated" onerror="this.onerror=null;this.src=NOIMG"></div><p class="flav">${eng(i.effect_entries).effect||(f?f.text:'No description available.')}</p>${i.attributes.length?`<div>${i.attributes.map(a=>`<span class="chip">${cap(a.name)}</span>`).join('')}</div>`:''}${ps.length?`<h3>Found held by wild Pokémon</h3><div>${pl(ps)}</div>`:''}`);
+    shell(cap(n),cap(i.category.name)+(i.cost?' · ₽'+i.cost:''),`<div style="text-align:center"><img src="${i.sprites.default||NOIMG}" alt="${cap(n)}" style="width:90px;height:90px;image-rendering:pixelated" onerror="this.onerror=null;this.src=NOIMG"></div><p class="flav">${eng(i.effect_entries).effect||(f?f.text:'No description available.')}</p>${i.attributes.length?`<div>${i.attributes.map(a=>`<span class="chip">${cap(a.name)}</span>`).join('')}</div>`:''}${i.game_indices.length?`<h3>Appears in</h3><div>${[...new Set(i.game_indices.map(g=>g.generation.name.split('-')[1].toUpperCase()))].map(g=>`<span class="chip">Generation ${g}</span>`).join('')}</div>`:''}${ps.length?`<h3>Found held by wild Pokémon</h3><div>${pl(ps)}</div>`:''}`);
   }catch(e){shell('Something went wrong','','<div class="msg">Could not load this item. Check your connection and try again.</div>')}
 }
 async function showMv(n){
