@@ -74,9 +74,6 @@ body:not([data-tab=mons]):not([data-tab=moves]) .mf{display:none}
 body:not([data-tab=mons]) .mm{display:none}
 body:not([data-tab=moves]) .mc{display:none}
 .card.tx>div{margin-bottom:6px}
-body:not([data-tab=gifts]) .mg{display:none}
-.gh{grid-column:1/-1;margin:10px 0 0;font-size:.9rem}
-.ar{font-size:.72rem;color:var(--mute);margin:0 0 4px}
 .card.tx{text-align:left;padding:12px;font-weight:600;font-size:.9rem}
 .card:active{transform:scale(.97)}
 .gb{display:inline-flex;align-items:center;gap:8px;margin:3px;padding-right:10px;border-radius:6px;background:var(--bar);font-size:.78rem;overflow:hidden;border:1px solid var(--line)}
@@ -96,9 +93,6 @@ details{margin:4px 0}summary{cursor:pointer}
     <input type="search" id="q" placeholder="Search name or number" aria-label="Search by name or number" autocomplete="off">
     <select id="ft" class="mf" aria-label="Filter by type"><option value="">All types</option></select>
     <select id="fg" class="mf" aria-label="Filter by generation"><option value="">All generations</option></select>
-    <select id="fr" class="mg" aria-label="Filter by region"><option value="">All regions</option></select>
-    <select id="fv" class="mg" aria-label="Filter by game"><option value="">All games</option></select>
-    <select id="fk" class="mg" aria-label="Filter by method"><option value="">Gifts, eggs and events</option><option value="gift">Gift Pokémon</option><option value="gift-egg">Gift eggs</option><option value="event">Event distributions</option></select>
     <select id="fc" class="mc" aria-label="Filter by category"><option value="">All categories</option><option value="physical">Physical</option><option value="special">Special</option><option value="status">Status</option></select>
     <select id="fs" class="mm" aria-label="Sort"><option value="">Sort: Number</option><option value="az">Sort: A to Z</option><option value="za">Sort: Z to A</option></select>
     <select id="fm" class="mm" aria-label="Filter by markers"><option value="">All Pokémon</option><option value="fav">★ Favorites</option><option value="caught">✓ Caught</option><option value="missing">Not caught</option></select>
@@ -106,7 +100,7 @@ details{margin:4px 0}summary{cursor:pointer}
     <label class="sw"><input type="checkbox" id="shiny"> Shiny</label>
   </div>
 </div>
-<nav id="tabs"><button data-tab="mons" class="on">Pokédex</button><button data-tab="abilities">Abilities</button><button data-tab="items">Items</button><button data-tab="moves">Moves</button><button data-tab="gifts">Gifts &amp; Events</button><button data-tab="mega">Mega</button></nav></header>
+<nav id="tabs"><button data-tab="mons" class="on">Pokédex</button><button data-tab="abilities">Abilities</button><button data-tab="items">Items</button><button data-tab="moves">Moves</button><button data-tab="mega">Mega</button></nav></header>
 <main>
   <div id="count">Loading Pokémon…</div>
   <div id="grid"></div>
@@ -150,7 +144,6 @@ async function init(){
   }
   $('#ft').innerHTML+=TYPES.map(t=>`<option value="${t}">${cap(t)}</option>`).join('');
   $('#fg').innerHTML+=ROMAN.map((r,i)=>`<option value="${i+1}">Generation ${r}</option>`).join('');
-  $('#fr').innerHTML+=Object.keys(REG).map(r=>`<option value="${r}">${cap(r)}</option>`).join('');$('#fv').innerHTML+=VORDER.concat(['colosseum','xd']).map(v=>`<option value="${v}">${vname(v)}</option>`).join('');
   render();loadCls();
   if(location.hash)openHash();
 }
@@ -161,7 +154,7 @@ function renderMons(){
   $('#count').textContent=`${list.length} of ${all.length} Pokémon`;
   $('#grid').innerHTML=list.length?list.map(p=>`<button class="card" data-id="${p.id}"><img loading="lazy" src="${px(p.id,sh)}" alt="${sh?'Shiny ':''}${cap(p.name)}" width="96" height="96"><div class="num">#${String(p.id).padStart(4,'0')}${mark(p.id)}</div><p class="nm">${cap(p.name)}</p>${(tmap[p.id]||[]).map(pill).join('')}</button>`).join(''):'<div class="msg">No Pokémon match. Try a different name, number or filter.</div>';
 }
-['q','ft','fg','fc','fr','fv','fk','fm','fs','shiny'].forEach(i=>$('#'+i).addEventListener(i==='q'?'input':'change',render));
+['q','ft','fg','fc','fm','fs','shiny'].forEach(i=>$('#'+i).addEventListener(i==='q'?'input':'change',render));
 $('#rnd').addEventListener('click',()=>{location.hash=1+Math.floor(Math.random()*all.length)});
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const d=c.dataset;if(d.ab)showAb(d.ab);else if(d.mv)showMv(d.mv);else if(d.item)showItem(d.item);else location.hash=d.id});
 
@@ -289,14 +282,13 @@ async function ensure(){try{
   if(tab==='abilities'&&!AB)AB=(await get(API+'ability?limit=1000')).results.map(r=>r.name);
   if(tab==='items'&&!IT)IT=(await get(API+'item?limit=3000')).results.map(r=>r.name);
   if(tab==='moves'&&!MV){MV=(await get(API+'move?limit=2000')).results.map(r=>r.name);loadCls()}
-  if(tab==='gifts')loadGifts();
   if(tab==='mega'&&!MG)MG=(await get(API+'pokemon?limit=3000')).results.filter(r=>/-mega/.test(r.name)).map(r=>({id:idOf(r.url),name:r.name}));
 }catch(e){$('#grid').innerHTML='';$('#count').innerHTML='Could not load this dex. Check your connection. <button class="ib" id="retry">Retry</button>';return false}return true}
 async function loadCls(){try{(await Promise.all(['physical','special','status'].map(c=>get(API+'move-damage-class/'+c)))).forEach(d=>d.moves.forEach(m=>mcls[m.name]=d.name));if(tab==='moves')render()}catch(e){}}
 $('#count').addEventListener('click',e=>{if(e.target.id==='retry')render()});
 async function render(){
   if(!all.length)return;
-  if(tab!=='mons'&&!({abilities:AB,items:IT,moves:MV,mega:MG,gifts:1})[tab]){$('#grid').innerHTML='';$('#count').textContent='Loading '+tab+'…'}
+  if(tab!=='mons'&&!({abilities:AB,items:IT,moves:MV,mega:MG})[tab]){$('#grid').innerHTML='';$('#count').textContent='Loading '+tab+'…'}
   if(!(await ensure()))return;
   if(tab==='mons')return renderMons();
   const q=$('#q').value.trim().toLowerCase().replace(/ /g,'-'),sh=$('#shiny').checked;
@@ -304,15 +296,8 @@ async function render(){
   if(tab==='abilities'){const l=AB.filter(a=>a.includes(q));n=l.length;h=l.map(a=>`<button class="card tx" data-ab="${a}">${cap(a)}</button>`).join('')}
   if(tab==='moves'){const ft=$('#ft').value,fg=$('#fg').value,fc=$('#fc').value;const l=MV.filter(a=>a.includes(q)&&(!ft||mtype[a]===ft)&&(!fg||mgen[a]==fg)&&(!fc||mcls[a]===fc));n=l.length;h=l.map(a=>`<button class="card tx" data-mv="${a}"><div>${cap(a)}</div>${mtype[a]?pill(mtype[a]):''}${mcls[a]?`<span class="chip">${cap(mcls[a])}</span>`:''}</button>`).join('')}
   if(tab==='items'){const l=IT.filter(a=>a.includes(q));n=l.length;h=l.slice(0,400).map(a=>`<button class="card" data-item="${a}"><img loading="lazy" style="width:48px;height:48px;margin:20px auto 10px" src="${SPR}items/${a}.png" alt="" onerror="this.style.opacity=.2"><p class="nm">${cap(a)}</p></button>`).join('')}
-  if(tab==='gifts'){
-    const rg=$('#fr').value,fv=$('#fv').value,fk=$('#fk').value,qq=q.replace(/^#/,'');
-    const l=GF.concat(EVT).filter(g=>(!qq||nmOf(g[0]).includes(qq)||String(g[0])===qq)&&(!fv||g[1]===fv)&&(!rg||vreg[g[1]]===rg)&&(!fk||g[5]===fk))
-      .sort((a,b)=>(VORDER.indexOf(a[1])+1||99)-(VORDER.indexOf(b[1])+1||99)||a[0]-b[0]);
-    n=l.length;let cur='';
-    h=l.map(g=>{const [id,v,area,lo,hi,m]=g;let t='';if(v!==cur){cur=v;t=`<h3 class="gh">${gb(v)} <span class="num">${cap(vreg[v]||'')}</span></h3>`}
-      return t+`<button class="card" data-id="${id}"><img loading="lazy" src="${px(id,sh)}" alt="${cap(nmOf(id))}" width="96" height="96"><div class="num">#${String(id).padStart(4,'0')}</div><p class="nm">${cap(nmOf(id))}</p><p class="ar">${m==='event'?area:cap(area.replace(/-area$/,''))}</p><span class="chip">${m==='event'?'Event':m==='gift-egg'?'Gift egg':'Gift'}${lo?' · Lv '+(lo===hi?lo:lo+'–'+hi):''}</span></button>`}).join('')}
   if(tab==='mega'){const l=MG.filter(a=>a.name.includes(q));n=l.length;h=l.map(p=>`<button class="card" data-id="${p.id}"><img loading="lazy" src="${px(p.id,sh)}" alt="${cap(p.name)}" width="96" height="96"><p class="nm">${cap(p.name.replace(/(.*)-(mega.*)/,'$2-$1'))}</p></button>`).join('')}
-  $('#count').textContent=`${n} ${tab==='mega'?'Mega Evolutions':tab==='gifts'?'gifts and events':tab}${tab==='items'&&n>400?' (showing 400, search to narrow)':''}${tab==='gifts'&&gstate<2?` (scanning ${Math.min(gdone,all.length)}/${all.length})`:''}`;
+  $('#count').textContent=`${n} ${tab==='mega'?'Mega Evolutions':tab}${tab==='items'&&n>400?' (showing 400, search to narrow)':''}`;
   $('#grid').innerHTML=n?h:'<div class="msg">Nothing matches that search.</div>';
 }
 function setTab(t){tab=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#q').placeholder=t==='mons'?'Search name or number':'Search '+t;$('#q').value='';render()}
@@ -357,58 +342,6 @@ async function loadEnc(pid){
     el.className='';
     el.innerHTML=vs.length?vs.map(v=>`<details><summary>${gb(v)} <span class="num">${by[v].length} area${by[v].length>1?'s':''}</span></summary>${by[v].map(x=>{const d=x.d;return `<div class="loc">${cap(x.a.replace(/-area$/,''))} <span>${[...new Set(d.map(z=>z.method.name))].map(cap).join(', ')} · Lv ${Math.min(...d.map(z=>z.min_level))}–${Math.max(...d.map(z=>z.max_level))} · up to ${Math.max(...d.map(z=>z.chance))}%</span></div>`}).join('')}</details>`).join(''):'<span class="num">No wild spawn data. It may be a starter, gift, trade, evolution or form.</span>';
   }catch(e){el.textContent='Could not load spawn locations.'}
-}
-const REG={kanto:['red','blue','yellow','firered','leafgreen','lets-go-pikachu','lets-go-eevee'],johto:['gold','silver','crystal','heartgold','soulsilver'],hoenn:['ruby','sapphire','emerald','omega-ruby','alpha-sapphire'],sinnoh:['diamond','pearl','platinum','brilliant-diamond','shining-pearl'],unova:['black','white','black-2','white-2'],kalos:['x','y'],alola:['sun','moon','ultra-sun','ultra-moon'],galar:['sword','shield'],hisui:['legends-arceus'],paldea:['scarlet','violet'],orre:['colosseum','xd']};
-const vreg={};Object.entries(REG).forEach(([r,a])=>a.forEach(v=>vreg[v]=r));
-const nmOf=id=>(all[id-1]||{}).name||'';
-let GF=[],gdone=0,gstate=0;
-// Hand-curated event distributions (PokeAPI has no event data): [dex id, games, event, year, level or 0]
-const EVT=[
-[251,['crystal'],'GS Ball event (Japan)',2001,30],
-[385,['ruby','sapphire'],'Bonus disc distribution',2003,5],
-[386,['firered','leafgreen'],'Aurora Ticket',2004,30],
-[249,['firered','leafgreen','emerald'],'Mystic Ticket',2005,70],
-[250,['firered','leafgreen','emerald'],'Mystic Ticket',2005,70],
-[151,['emerald'],'Old Sea Map',2005,30],
-[380,['emerald'],'Eon Ticket',2005,30],
-[381,['emerald'],'Eon Ticket',2005,30],
-[490,['diamond','pearl','platinum'],'Pokémon Ranger Manaphy egg',2007,1],
-[491,['diamond','pearl','platinum'],'Member Card (Newmoon Island)',2007,0],
-[492,['diamond','pearl','platinum'],'Oak\u2019s Letter (Flower Sky Gratitude)',2008,30],
-[493,['diamond','pearl','platinum','heartgold','soulsilver'],'Azure Flute event',2009,0],
-[494,['black','white'],'Liberty Pass (Liberty Garden)',2011,15],
-[648,['black','white','black-2','white-2'],'Meloetta distribution',2011,50],
-[647,['black-2','white-2'],'Movie distribution',2012,15],
-[649,['black-2','white-2'],'Movie distribution',2013,50],
-[719,['x','y'],'Movie distribution',2014,50],
-[720,['omega-ruby','alpha-sapphire'],'Movie distribution',2015,50],
-[721,['omega-ruby','alpha-sapphire'],'Movie distribution',2016,70],
-[801,['sun','moon'],'Magearna QR distribution',2016,50],
-[802,['sun','moon','ultra-sun','ultra-moon'],'Marshadow distribution',2017,50],
-[807,['ultra-sun','ultra-moon'],'Zeraora Mystery Gift',2018,50],
-[893,['sword','shield'],'Movie distribution',2020,60]
-].flatMap(([id,vs,e,y,l])=>vs.map(v=>[id,v,e+' ('+y+')',l,l,'event']));
-function loadGifts(){
-  if(gstate)return;gstate=1;
-  try{const c=JSON.parse(localStorage.getItem('giftsv1')||'null');if(c&&c.n===all.length){GF=c.d;gdone=c.n;gstate=2;return}}catch(e){}
-  const K={};let fails=0;
-  (async()=>{
-    for(let i=0;i<all.length;i+=20){
-      await Promise.all(all.slice(i,i+20).map(async p=>{
-        try{const r=await fetch(API+'pokemon/'+p.id+'/encounters');if(!r.ok)throw 0;
-          (await r.json()).forEach(a=>a.version_details.forEach(v=>v.encounter_details.forEach(d=>{
-            if(!/^gift/.test(d.method.name))return;
-            const k=p.id+'|'+v.version.name+'|'+a.location_area.name+'|'+d.method.name;
-            if(K[k]){K[k][3]=Math.min(K[k][3],d.min_level);K[k][4]=Math.max(K[k][4],d.max_level)}
-            else{K[k]=[p.id,v.version.name,a.location_area.name,d.min_level,d.max_level,d.method.name];GF.push(K[k])}})));
-        }catch(e){fails++}
-      }));
-      gdone=i+20;if(tab==='gifts')render();
-    }
-    gstate=2;gdone=all.length;
-    if(!fails)try{localStorage.setItem('giftsv1',JSON.stringify({n:all.length,d:GF}))}catch(e){}
-    if(tab==='gifts')render();
-  })();
 }
 init();
 </script>
