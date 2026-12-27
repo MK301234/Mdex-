@@ -187,6 +187,7 @@ function renderMons(){
 ['q','ft','fg','fc','fq','fl','fm','fb','fs','shiny'].forEach(i=>$('#'+i).addEventListener(i==='q'?'input':'change',render));
 $('#rnd').addEventListener('click',()=>{location.hash=1+Math.floor(Math.random()*all.length)});
 $('#grid').addEventListener('click',e=>{
+  const cp=e.target.closest('[data-cpick]');if(cp){const [sl,pid]=cp.dataset.cpick.split(':');CMP[+sl]=+pid;return renderCompare()}
   const bb=e.target.closest('[data-b]');if(bb)return battleClick(bb.dataset.b,bb.dataset.i);
   const tb=e.target.closest('[data-team]');if(tb)return toggleTeam(+tb.dataset.team);
   if(e.target.closest('[data-share]'))return copyText(location.href.split('#')[0]+'#team='+TEAM.join(','));
@@ -479,9 +480,10 @@ function toggleCmp(id){
 async function renderCompare(){
   const G=h=>$('#grid').innerHTML=h;
   $('#count').textContent='Compare two Pokémon';
-  const pick=(a,b)=>`<div class="tpanel"><datalist id="cmpl">${all.map(p=>`<option value="${p.name}">`).join('')}</datalist><div class="row"><input type="search" id="ca" list="cmpl" placeholder="Pokémon A" value="${a||''}" style="flex:1;border:1px solid var(--line)"><input type="search" id="cb" list="cmpl" placeholder="Pokémon B" value="${b||''}" style="flex:1;border:1px solid var(--line)"></div><p class="num">Type a name, or tap ⇄ on any Pokémon’s page to add it here.</p></div>`;
-  if(!CMP[0]||!CMP[1])return G(pick()+'<div class="msg" style="grid-column:1/-1">Pick two Pokémon to compare.</div>');
-  G(pick()+'<div class="msg" style="grid-column:1/-1">Loading…</div>');
+  const nm=id=>id&&all[id-1]?all[id-1].name:'';
+  const pick=(a,b)=>`<div class="tpanel"><div class="row" style="align-items:flex-start"><div style="flex:1;min-width:140px"><input type="search" id="ca" autocomplete="off" placeholder="Search Pokémon A" value="${a||''}" style="width:100%;border:1px solid var(--line)"><div id="cra" class="row"></div></div><div style="flex:1;min-width:140px"><input type="search" id="cb" autocomplete="off" placeholder="Search Pokémon B" value="${b||''}" style="width:100%;border:1px solid var(--line)"><div id="crb" class="row"></div></div></div><p class="num">Type a name or number, then tap a result. You can also tap ⇄ on any Pokémon’s page.</p></div>`;
+  if(!CMP[0]||!CMP[1])return G(pick(nm(CMP[0]),nm(CMP[1]))+'<div class="msg" style="grid-column:1/-1">Pick two Pokémon to compare.</div>');
+  G(pick(nm(CMP[0]),nm(CMP[1]))+'<div class="msg" style="grid-column:1/-1">Loading…</div>');
   try{
     const ps=await Promise.all(CMP.map(id=>get(API+'pokemon/'+id)));if(tab!=='compare')return;
     const sh=$('#shiny').checked,st=ps.map(p=>p.stats.map(x=>x.base_stat)),tot=st.map(a=>a.reduce((x,y)=>x+y,0));
@@ -490,12 +492,18 @@ async function renderCompare(){
     G(pick(ps[0].name,ps[1].name)+`<div class="tpanel"><div class="cr" style="align-items:end">${ps.map((p,i)=>`<div><img src="${art(p.id,sh)}" alt="${cap(p.name)}" style="width:min(130px,100%)" onerror="this.src='${px(p.id,sh)}'"><p class="nm">${cap(p.name)}</p>${ty[i].map(pill).join('')}<br><button class="ib" data-go="${p.id}" style="margin-top:6px">View</button></div>`).join('<em></em>')}</div>
       ${['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'].map((l,i)=>row(l,st[0][i],st[1][i],1)).join('')}${row('Total',tot[0],tot[1],1)}${row('Height',ps[0].height/10+' m',ps[1].height/10+' m',0)}${row('Weight',ps[0].weight/10+' kg',ps[1].weight/10+' kg',0)}
       ${row('Abilities',ps[0].abilities.map(a=>cap(a.ability.name)).join(', '),ps[1].abilities.map(a=>cap(a.ability.name)).join(', '),0)}</div>`);
-  }catch(e){G(pick()+'<div class="msg" style="grid-column:1/-1">Could not load these Pokémon. Check your connection.</div>')}
+  }catch(e){G(pick(nm(CMP[0]),nm(CMP[1]))+'<div class="msg" style="grid-column:1/-1">Could not load these Pokémon. Check your connection.</div>')}
 }
-$('#grid').addEventListener('change',e=>{
-  if(e.target.id!=='ca'&&e.target.id!=='cb')return;
-  const p=all.find(x=>x.name===e.target.value.trim().toLowerCase().replace(/ /g,'-'));
-  if(p){CMP[e.target.id==='ca'?0:1]=p.id;renderCompare()}
+$('#grid').addEventListener('input',e=>{
+  const id=e.target.id;if(id!=='ca'&&id!=='cb')return;
+  const q=e.target.value.trim().toLowerCase().replace(/ /g,'-').replace(/^#/,''),box=$(id==='ca'?'#cra':'#crb');
+  if(!q){box.innerHTML='';return}
+  const l=all.filter(p=>p.name.includes(q)||String(p.id)===q).sort((x,y)=>y.name.startsWith(q)-x.name.startsWith(q)).slice(0,8);
+  box.innerHTML=l.map(p=>`<button class="ev" data-cpick="${id==='ca'?0:1}:${p.id}"><img src="${px(p.id)}" alt="" loading="lazy">${cap(p.name)}</button>`).join('')||'<span class="num">No match</span>';
+});
+$('#grid').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||(e.target.id!=='ca'&&e.target.id!=='cb'))return;
+  const f=$(`#cr${e.target.id==='ca'?'a':'b'} [data-cpick]`);if(f)f.click();
 });
 function copyText(t){
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{window.prompt('Copy this link:',t)});
@@ -597,8 +605,8 @@ function drawBattle(){
   const P=B.p[B.pi],O=B.o[B.oi],G=h=>$('#grid').innerHTML=`<div class="tpanel">${h}</div>`;
   const bar=f=>`<div class="hpb"><u style="width:${f.hp/f.mx*100}%;background:${hpCol(f.hp/f.mx)}"></u></div><span class="num">${f.hp}/${f.mx} HP · Lv ${f.lv}</span>`;
   const dots=a=>a.length>1?a.map(x=>`<span style="opacity:${x.hp?1:.25}">●</span>`).join(''):'';
-  const head=`<div class="bgrid"><div class="tcard"><div class="num">Opponent ${dots(B.o)}</div><img src="${art(O.id)}" alt="" onerror="this.src='${px(O.id)}'"><p class="nm">${cap(O.name)}</p>${O.types.map(pill).join('')}${bar(O)}</div>
-    <div class="tcard"><div class="num">You ${dots(B.p)}</div><img src="${SPR}back/${P.id}.png" alt="" style="width:128px;height:128px;image-rendering:pixelated" onerror="this.src='${px(P.id)}'"><p class="nm">${cap(P.name)}</p>${P.types.map(pill).join('')}${bar(P)}</div></div>
+  const head=`<div class="bgrid"><div class="tcard"><div class="num">You ${dots(B.p)}</div><img src="${SPR}back/${P.id}.png" alt="" style="width:128px;height:128px;image-rendering:pixelated" onerror="this.src='${px(P.id)}'"><p class="nm">${cap(P.name)}</p>${P.types.map(pill).join('')}${bar(P)}</div>
+    <div class="tcard"><div class="num">Opponent ${dots(B.o)}</div><img src="${art(O.id)}" alt="" onerror="this.src='${px(O.id)}'"><p class="nm">${cap(O.name)}</p>${O.types.map(pill).join('')}${bar(O)}</div></div>
     <div class="blog">${B.log.join('<br>')}</div>`;
   if(B.over){
     const t=B.over==='win'?'You won!':B.over==='lose'?(B.mode==='g'?`You were defeated after ${B.streak} win${B.streak===1?'':'s'}. Best streak: ${best()}`:'You lost…'):B.over;
