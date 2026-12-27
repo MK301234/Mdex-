@@ -73,6 +73,11 @@ main{margin:14px auto;background:var(--scr);border:10px solid #232838;border-rad
 body:not([data-tab=mons]):not([data-tab=moves]):not([data-tab=items]) .mf{display:none}
 body[data-tab=items] #ft{display:none}
 body:not([data-tab=items]) .mi{display:none}
+body:not([data-tab=maps]) .mp{display:none}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.tcard img{width:96px;height:96px;image-rendering:pixelated}
+.tpanel{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px 12px}
+.tpanel .row>span:first-child{min-width:130px}
 body:not([data-tab=mons]) .mm{display:none}
 body:not([data-tab=moves]) .mc{display:none}
 .card.tx>div{margin-bottom:6px}
@@ -84,6 +89,17 @@ details{margin:4px 0}summary{cursor:pointer}
 .loc{font-size:.82rem;padding:3px 0 3px 12px;border-left:3px solid var(--line);margin:3px 0 3px 8px}.loc span{color:var(--mute)}
 .chip.ab{border:0;cursor:pointer;font:inherit;font-size:.78rem;color:var(--ink);text-decoration:underline dotted}
 .ev.mg{border-style:dashed;border-color:var(--red)}
+:root[data-theme=light]{--bg:#E8EDF3;--panel:#fff;--ink:#101828;--mute:#5B6678;--line:#D3DAE4;--bar:#EEF2F7;--scr:#C9E4CF;color-scheme:light}
+:root[data-theme=dark]{--bg:#111622;--panel:#1A2131;--ink:#E8ECF4;--mute:#97A3B8;--line:#2C364A;--bar:#252E42;--scr:#1D2F2A;color-scheme:dark}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.hpb{height:10px;border-radius:5px;background:var(--bar);overflow:hidden;margin:6px 0 2px}.hpb u{display:block;height:100%;transition:width .4s}
+.mvbtn{text-align:left;font:inherit;border:1px solid var(--line);background:var(--bar);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer}
+.mvbtn:disabled{opacity:.4;cursor:default}.mvbtn:not(:disabled):hover{border-color:var(--red)}
+.blog{font-size:.85rem;min-height:4.5em;background:var(--bar);border-radius:8px;padding:8px 10px;margin:8px 0}
+.dh{flex-wrap:wrap}.dh h2{min-width:140px}
+#tools{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.cr{display:grid;grid-template-columns:1fr 84px 1fr;text-align:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:.9rem;align-items:center}
+.cr em{font-style:normal;color:var(--mute);font-size:.78rem}.win{font-weight:800;color:#2AA65A}
 .mv{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
 </style>
@@ -96,17 +112,24 @@ details{margin:4px 0}summary{cursor:pointer}
     <select id="ft" class="mf" aria-label="Filter by type"><option value="">All types</option></select>
     <select id="fg" class="mf" aria-label="Filter by generation"><option value="">All generations</option></select>
     <select id="fq" class="mi" aria-label="Filter by item category"><option value="">All items</option></select>
+    <select id="fm2" class="mp" aria-label="Region"><option value="kanto">Kanto</option><option value="johto">Johto</option><option value="hoenn">Hoenn</option><option value="sinnoh">Sinnoh</option><option value="unova">Unova</option><option value="kalos">Kalos</option><option value="alola">Alola</option><option value="galar">Galar</option><option value="hisui">Hisui</option><option value="paldea">Paldea</option></select>
+    <select id="fw" class="mp" aria-label="Game"><option value="">All games</option></select>
+    <select id="fl" class="mp" aria-label="Place type"><option value="">All places</option><option value="route">Routes</option><option value="town">Cities &amp; towns</option><option value="other">Caves &amp; other</option></select>
     <select id="fc" class="mc" aria-label="Filter by category"><option value="">All categories</option><option value="physical">Physical</option><option value="special">Special</option><option value="status">Status</option></select>
-    <select id="fs" class="mm" aria-label="Sort"><option value="">Sort: Number</option><option value="az">Sort: A to Z</option><option value="za">Sort: Z to A</option></select>
+    <select id="fd" class="mm" aria-label="Game Pokédex"><option value="">National Pokédex</option></select>
+    <select id="fb" class="mm" aria-label="Minimum total stats"><option value="">Any total stats</option><option value="300">Total 300+</option><option value="400">Total 400+</option><option value="500">Total 500+</option><option value="600">Total 600+</option><option value="700">Total 700+</option></select>
+    <select id="fs" class="mm" aria-label="Sort"><option value="">Sort: Number</option><option value="az">Sort: A to Z</option><option value="za">Sort: Z to A</option><option value="bst">Sort: Total stats</option><option value="hp">Sort: HP</option><option value="atk">Sort: Attack</option><option value="def">Sort: Defense</option><option value="spa">Sort: Sp. Atk</option><option value="spd">Sort: Sp. Def</option><option value="spe">Sort: Speed</option></select>
     <select id="fm" class="mm" aria-label="Filter by markers"><option value="">All Pokémon</option><option value="fav">★ Favorites</option><option value="caught">✓ Caught</option><option value="missing">Not caught</option></select>
+    <button class="ib" id="theme" aria-label="Switch light or dark mode">◐</button>
     <button class="ib" id="rnd">Random</button>
     <label class="sw"><input type="checkbox" id="shiny"> Shiny</label>
   </div>
 </div>
-<nav id="tabs"><button data-tab="mons" class="on">Pokédex</button><button data-tab="abilities">Abilities</button><button data-tab="items">Items</button><button data-tab="moves">Moves</button><button data-tab="mega">Mega</button></nav></header>
+<nav id="tabs"><button data-tab="mons" class="on">Pokédex</button><button data-tab="abilities">Abilities</button><button data-tab="items">Items</button><button data-tab="moves">Moves</button><button data-tab="maps">Maps</button><button data-tab="team">Team</button><button data-tab="types">Types</button><button data-tab="compare">Compare</button><button data-tab="battle">Battle (simplified)</button><button data-tab="mega">Mega</button></nav></header>
 <main>
   <div id="count">Loading Pokémon…</div>
   <div id="grid"></div>
+  <div id="tools"><button class="ib" id="exp">Export my data</button><button class="ib" id="impb">Import data</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
 </main>
 <dialog id="dlg"><div id="dc"></div></dialog>
 
@@ -126,7 +149,7 @@ const EXTRA_VG=['colosseum','xd','the-isle-of-armor','the-crown-tundra','the-tea
 const SL={hp:'HP',attack:'Atk',defense:'Def','special-attack':'SpA','special-defense':'SpD',speed:'Spe'};
 const $=s=>document.querySelector(s);
 const cap=s=>s.split('-').map(w=>w?w[0].toUpperCase()+w.slice(1):'').join(' ');
-const vname=v=>cap(v.replace('lets-go','let\'s-go').replace('let\'s','lets')).replace('Lets Go','Let\u2019s Go');
+const vname=v=>cap(v.replace('lets-go','let\'s-go').replace('let\'s','lets')).replace('Lets Go','Let\u2019s Go').replace('Firered','FireRed').replace('Leafgreen','LeafGreen').replace('Heartgold','HeartGold').replace('Soulsilver','SoulSilver');
 const pill=t=>`<span class="t" style="background:${C[t]}">${cap(t)}</span>`;
 const cache=new Map();
 const get=u=>{if(!cache.has(u))cache.set(u,fetch(u,AbortSignal.timeout?{signal:AbortSignal.timeout(25000)}:{}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{cache.delete(u);throw e}));return cache.get(u)};
@@ -149,19 +172,28 @@ async function init(){
   }
   $('#ft').innerHTML+=TYPES.map(t=>`<option value="${t}">${cap(t)}</option>`).join('');
   $('#fg').innerHTML+=ROMAN.map((r,i)=>`<option value="${i+1}">Generation ${r}</option>`).join('');
+  get(API+'pokedex?limit=100').then(d=>{$('#fd').innerHTML+=d.results.filter(x=>x.name!=='national').map(x=>`<option value="${x.name}">${cap(x.name)}</option>`).join('')}).catch(()=>{});
   render();loadCls();
-  if(location.hash)openHash();
+  if(location.hash.startsWith('#team='))loadTeamHash();else if(location.hash)openHash();
 }
 
 function renderMons(){
+  if(STK[$('#fs').value]!==undefined||$('#fb').value)scanStats();
   const q=$('#q').value.trim().toLowerCase().replace(/^#/,''),ft=$('#ft').value,fg=$('#fg').value,sh=$('#shiny').checked;
-  const list0=all.filter(p=>(!q||p.name.includes(q)||String(p.id)===q||String(p.id).padStart(4,'0').includes(q)&&/^\d+$/.test(q))&&(!ft||(tmap[p.id]||[]).includes(ft))&&(!fg||gmap[p.id]==fg)&&mk(p.id)),fs=$('#fs').value,list=fs==='az'?[...list0].sort((a,b)=>a.name.localeCompare(b.name)):fs==='za'?[...list0].sort((a,b)=>b.name.localeCompare(a.name)):list0;
-  $('#count').textContent=`${list.length} of ${all.length} Pokémon`;
-  $('#grid').innerHTML=list.length?list.map(p=>`<button class="card" data-id="${p.id}"><img loading="lazy" src="${px(p.id,sh)}" alt="${sh?'Shiny ':''}${cap(p.name)}" width="96" height="96"><div class="num">#${String(p.id).padStart(4,'0')}${mark(p.id)}</div><p class="nm">${cap(p.name)}</p>${(tmap[p.id]||[]).map(pill).join('')}</button>`).join(''):'<div class="msg">No Pokémon match. Try a different name, number or filter.</div>';
+  const list0=all.filter(p=>(!q||p.name.includes(q)||String(p.id)===q||String(p.id).padStart(4,'0').includes(q)&&/^\d+$/.test(q))&&(!ft||(tmap[p.id]||[]).includes(ft))&&(!fg||gmap[p.id]==fg)&&mk(p.id)&&(!$('#fd').value||DEXN[p.id])&&(!$('#fb').value||sv(p.id,'bst')>=+$('#fb').value)),fs=$('#fs').value,list=STK[fs]!==undefined?[...list0].sort((a,b)=>sv(b.id,fs)-sv(a.id,fs)):fs==='az'?[...list0].sort((a,b)=>a.name.localeCompare(b.name)):fs==='za'?[...list0].sort((a,b)=>b.name.localeCompare(a.name)):$('#fd').value?[...list0].sort((a,b)=>DEXN[a.id]-DEXN[b.id]):list0;
+  $('#count').textContent=`${list.length} of ${all.length} Pokémon${M.caught.size?' · '+M.caught.size+' caught':''}${sst<2&&(STK[fs]!==undefined||$('#fb').value)?` (reading stats ${Math.min(sdone,all.length)}/${all.length})`:''}`;
+  $('#grid').innerHTML=list.length?list.map(p=>`<button class="card" data-id="${p.id}"><img loading="lazy" src="${px(p.id,sh)}" alt="${sh?'Shiny ':''}${cap(p.name)}" width="96" height="96"><div class="num">#${String(p.id).padStart(4,'0')}${mark(p.id)}${$('#fd').value&&DEXN[p.id]?' · Dex '+DEXN[p.id]:''}${STK[$('#fs').value]!==undefined&&ST[p.id]?' · '+$('#fs').value.toUpperCase()+' '+sv(p.id,$('#fs').value):''}</div><p class="nm">${cap(p.name)}</p>${(tmap[p.id]||[]).map(pill).join('')}</button>`).join(''):'<div class="msg">No Pokémon match. Try a different name, number or filter.</div>';
 }
-['q','ft','fg','fc','fq','fm','fs','shiny'].forEach(i=>$('#'+i).addEventListener(i==='q'?'input':'change',render));
+['q','ft','fg','fc','fq','fl','fm','fb','fs','shiny'].forEach(i=>$('#'+i).addEventListener(i==='q'?'input':'change',render));
 $('#rnd').addEventListener('click',()=>{location.hash=1+Math.floor(Math.random()*all.length)});
-$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const d=c.dataset;if(d.ab)showAb(d.ab);else if(d.mv)showMv(d.mv);else if(d.item)showItem(d.item);else location.hash=d.id});
+$('#grid').addEventListener('click',e=>{
+  const bb=e.target.closest('[data-b]');if(bb)return battleClick(bb.dataset.b,bb.dataset.i);
+  const tb=e.target.closest('[data-team]');if(tb)return toggleTeam(+tb.dataset.team);
+  if(e.target.closest('[data-share]'))return copyText(location.href.split('#')[0]+'#team='+TEAM.join(','));
+  const gg=e.target.closest('[data-go]');if(gg){location.hash=gg.dataset.go;return}
+  const tp=e.target.closest('[data-type]');if(tp)return toggleType(tp.dataset.type);
+  const st=e.target.closest('[data-showtype]');if(st){setTab('mons');$('#ft').value=st.dataset.showtype;renderMons();return}
+  const c=e.target.closest('.card');if(!c)return;const d=c.dataset;if(d.ab)showAb(d.ab);else if(d.mv)showMv(d.mv);else if(d.loc)showLoc(d.loc);else if(d.item)showItem(d.item);else location.hash=d.id});
 
 function matchups(types){
   const m={};
@@ -225,7 +257,7 @@ async function show(id){
     <div class="dh"><button class="ib" data-go="${id-1}" ${id<=1||id>10000?'disabled':''} aria-label="Previous Pokémon">‹</button>
       <h2>${nm}${tag}<small>#${String(id).padStart(4,'0')} · ${genus} · Generation ${ROMAN[(gmap[sid]||1)-1]}</small></h2>
       <button class="ib" data-go="${id+1}" ${id>=all.length?'disabled':''} aria-label="Next Pokémon">›</button>
-      <button class="ib" data-mk="fav">${M.fav.has(id)?'★':'☆'}</button><button class="ib" data-mk="caught">${M.caught.has(id)?'✓ Caught':'Mark caught'}</button><button class="ib" id="x" aria-label="Close">✕</button></div>
+      <button class="ib" data-mk="fav">${M.fav.has(id)?'★':'☆'}</button><button class="ib" data-mk="caught">${M.caught.has(id)?'✓ Caught':'Mark caught'}</button><button class="ib" data-team="${id}">${TEAM.includes(id)?'− Team':'+ Team'}</button><button class="ib" data-cmp="${id}" aria-label="Compare">${CMP.includes(id)?'✓ ⇄':'⇄'}</button><button class="ib" id="x" aria-label="Close">✕</button></div>
     <div class="body">
       <div class="arts">
         <div class="art"><b>Normal</b><img class="big" src="${art(id)}" alt="${nm} official artwork" onerror="this.src='${px(id)}'"><div class="px"><img src="${px(id)}" alt="${nm} sprite"><img src="${SPR}back/${id}.png" alt="${nm} back sprite" onerror="this.remove()"></div></div>
@@ -247,6 +279,7 @@ async function show(id){
         <div><span>Color / Shape</span>${s.color?cap(s.color.name):'—'} / ${s.shape?cap(s.shape.name):'—'}</div>
       </div>
       <h3>Abilities</h3><div>${hid.map(a=>`<button class="chip ab" data-ab="${a.ability.name}">${cap(a.ability.name)}${a.is_hidden?' (hidden)':''}</button>`).join('')}</div>
+      ${s.pokedex_numbers.filter(d=>d.pokedex.name!=='national').length?`<h3>Game Pokédex numbers</h3><div>${s.pokedex_numbers.filter(d=>d.pokedex.name!=='national').map(d=>`<button class="chip ab" data-dex="${d.pokedex.name}">${cap(d.pokedex.name)} #${d.entry_number}</button>`).join('')}</div>`:''}
       ${evo?`<h3>Evolution</h3>${evo}`:''}
       ${forms.length?`<h3>Other forms</h3><div class="evo" style="flex-wrap:wrap">${forms.map(f=>`<button class="ev" data-go="${f.id}"><img src="${px(f.id)}" alt="" loading="lazy">${cap(f.n)}</button>`).join('')}</div>`:''}
       ${held.length?`<h3>Held items in the wild</h3><div>${held.map(h=>`<button class="chip ab" data-item="${h}">${cap(h)}</button>`).join('')}</div>`:''}
@@ -264,6 +297,10 @@ $('#dc').addEventListener('click',e=>{
   if(e.target.closest('#x'))return $('#dlg').close();
   const ab=e.target.closest('[data-ab]');if(ab)return showAb(ab.dataset.ab);
   const mvb2=e.target.closest('[data-mv]');if(mvb2)return showMv(mvb2.dataset.mv);
+  const ar=e.target.closest('[data-area]');if(ar)return showArea(ar.dataset.area);
+  const cm=e.target.closest('[data-cmp]');if(cm){const i=+cm.dataset.cmp;toggleCmp(i);cm.textContent=CMP.includes(i)?'✓ ⇄':'⇄';return}
+  const tm=e.target.closest('[data-team]');if(tm){toggleTeam(+tm.dataset.team);tm.textContent=TEAM.includes(+tm.dataset.team)?'− Team':(TEAM.length>=6?'Team full':'+ Team');return}
+  const dx=e.target.closest('[data-dex]');if(dx){$('#dlg').close();setTab('mons');$('#fd').value=dx.dataset.dex;$('#fd').dispatchEvent(new Event('change'));return}
   const it=e.target.closest('[data-item]');if(it)return showItem(it.dataset.item);
   const cr=e.target.closest('[data-cry]');if(cr){new Audio(cr.dataset.cry).play().catch(()=>{});return}
   const m=e.target.closest('[data-mk]');if(m){const k=m.dataset.mk,id=+location.hash.slice(1);M[k].has(id)?M[k].delete(id):M[k].add(id);saveM();m.textContent=k==='fav'?(M.fav.has(id)?'★':'☆'):(M.caught.has(id)?'✓ Caught':'Mark caught');if(tab==='mons')renderMons();return}
@@ -293,9 +330,14 @@ async function loadCls(){try{(await Promise.all(['physical','special','status'].
 $('#count').addEventListener('click',e=>{if(e.target.id==='retry')render()});
 async function render(){
   if(!all.length)return;
-  if(tab!=='mons'&&!({abilities:AB,items:IT,moves:MV,mega:MG})[tab]){$('#grid').innerHTML='';$('#count').textContent='Loading '+tab+'…'}
+  if(tab!=='mons'&&!({abilities:AB,items:IT,moves:MV,mega:MG,maps:1,team:1,types:1,compare:1,battle:1})[tab]){$('#grid').innerHTML='';$('#count').textContent='Loading '+tab+'…'}
   if(!(await ensure()))return;
   if(tab==='mons')return renderMons();
+  if(tab==='maps')return renderMaps();
+  if(tab==='team')return renderTeam();
+  if(tab==='types')return renderTypes();
+  if(tab==='compare')return renderCompare();
+  if(tab==='battle')return renderBattle();
   const q=$('#q').value.trim().toLowerCase().replace(/ /g,'-'),sh=$('#shiny').checked;
   let h='',n=0;
   if(tab==='abilities'){const l=AB.filter(a=>a.includes(q));n=l.length;h=l.map(a=>`<button class="card tx" data-ab="${a}">${cap(a)}</button>`).join('')}
@@ -373,8 +415,277 @@ async function loadEnc(pid){
     const vs=Object.keys(by).sort((a,b)=>{const x=VORDER.indexOf(a),y=VORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
     if(!$('#enc'))return;
     el.className='';
-    el.innerHTML=vs.length?vs.map(v=>`<details><summary>${gb(v)} <span class="num">${by[v].length} area${by[v].length>1?'s':''}</span></summary>${by[v].map(x=>{const d=x.d;return `<div class="loc">${cap(x.a.replace(/-area$/,''))} <span>${[...new Set(d.map(z=>z.method.name))].map(cap).join(', ')} · Lv ${Math.min(...d.map(z=>z.min_level))}–${Math.max(...d.map(z=>z.max_level))} · up to ${Math.max(...d.map(z=>z.chance))}%</span></div>`}).join('')}</details>`).join(''):'<span class="num">No wild spawn data. It may be a starter, gift, trade, evolution or form.</span>';
+    el.innerHTML=vs.length?vs.map(v=>`<details><summary>${gb(v)} <span class="num">${by[v].length} area${by[v].length>1?'s':''}</span></summary>${by[v].map(x=>{const d=x.d;return `<div class="loc"><button class="chip ab" data-area="${x.a}">${cap(x.a.replace(/-area$/,''))} ›</button> <span>${[...new Set(d.map(z=>z.method.name))].map(cap).join(', ')} · Lv ${Math.min(...d.map(z=>z.min_level))}–${Math.max(...d.map(z=>z.max_level))} · up to ${Math.max(...d.map(z=>z.chance))}%</span></div>`}).join('')}</details>`).join(''):'<span class="num">No wild spawn data. It may be a starter, gift, trade, evolution or form.</span>';
   }catch(e){el.textContent='Could not load spawn locations.'}
+}
+let TEAM=[],TSEL=[];
+try{TEAM=JSON.parse(localStorage.getItem('dexteam')||'[]')}catch(e){}
+function toggleTeam(id){
+  const i=TEAM.indexOf(id);if(i>=0)TEAM.splice(i,1);else if(TEAM.length<6)TEAM.push(id);
+  try{localStorage.setItem('dexteam',JSON.stringify(TEAM))}catch(e){}
+  if(tab==='team')renderTeam();
+}
+async function renderTeam(){
+  const G=h=>$('#grid').innerHTML=h;
+  $('#count').textContent=`Team: ${TEAM.length} of 6`;
+  if(!TEAM.length)return G('<div class="msg" style="grid-column:1/-1">Your team is empty. Open any Pokémon and tap “+ Team” (up to 6).</div>');
+  G('<div class="msg" style="grid-column:1/-1">Loading team…</div>');
+  try{
+    const ps=await Promise.all(TEAM.map(id=>get(API+'pokemon/'+id)));if(tab!=='team')return;
+    const ty=ps.map(p=>p.types.slice().sort((a,b)=>a.slot-b.slot).map(t=>t.type.name)),ms=ty.map(matchups);
+    const rows=TYPES.map(t=>({t,w:ms.filter(x=>x.m[t]>1).length,r:ms.filter(x=>x.m[t]<1).length}));
+    const bad=rows.filter(x=>x.w>x.r).sort((a,b)=>(b.w-b.r)-(a.w-a.r));
+    const cov=new Set(ms.flatMap(x=>x.strong)),gaps=TYPES.filter(t=>!cov.has(t));
+    const bst=ps.map(p=>p.stats.reduce((a,b)=>a+b.base_stat,0));
+    G(ps.map((p,i)=>`<div class="tcard"><img src="${px(p.id)}" alt="${cap(p.name)}"><p class="nm">${cap(p.name)}</p>${ty[i].map(pill).join('')}<div class="num">Base stats ${bst[i]}</div><button class="ib" data-go="${p.id}">View</button> <button class="ib" data-team="${p.id}">Remove</button></div>`).join('')+
+    `<div class="tpanel"><h3>Team weaknesses</h3><div class="row">${bad.length?bad.map(x=>`<span style="min-width:0">${pill(x.t)} ${x.w} weak, ${x.r} resist</span>`).join(' '):'No type hits your team harder than it is resisted.'}</div>
+    <h3>Types your team can’t hit super effectively</h3><div>${gaps.length?gaps.map(pill).join(''):'Full coverage with the team’s own types.'}</div>
+    <p><button class="ib" data-share="1">Copy team link</button></p><h3>Summary</h3><div class="kv"><div><span>Average base stats</span>${Math.round(bst.reduce((a,b)=>a+b,0)/bst.length)}</div><div><span>Shared types</span>${[...new Set(ty.flat().filter((t,i,a)=>a.indexOf(t)!==i))].map(cap).join(', ')||'None'}</div></div></div>`);
+  }catch(e){G('<div class="msg" style="grid-column:1/-1">Could not load your team. Check your connection.</div>')}
+}
+function toggleType(t){const i=TSEL.indexOf(t);if(i>=0)TSEL.splice(i,1);else{TSEL.push(t);if(TSEL.length>2)TSEL.shift()}renderTypes()}
+function renderTypes(){
+  const sel=TSEL,R=t=>tdata[t].damage_relations,nm=k=>R(sel[0])[k]&&0;
+  $('#count').textContent=sel.length?sel.map(cap).join(' + '):'Tap one or two types';
+  let h=`<div style="grid-column:1/-1">${TYPES.map(t=>`<button class="t" data-type="${t}" style="background:${C[t]};border:3px solid ${sel.includes(t)?'var(--ink)':'transparent'};cursor:pointer;font:inherit;font-size:.8rem;margin:3px;padding:5px 13px">${cap(t)}</button>`).join('')}</div>`;
+  if(sel.length){const {m}=matchups(sel);
+    h+=`<div class="tpanel"><h3>Defending as ${sel.map(cap).join(' / ')}</h3>${mrow('Takes ×4',grp(m,x=>x===4))}${mrow('Takes ×2',grp(m,x=>x===2))}${mrow('Takes ×½',grp(m,x=>x===.5))}${mrow('Takes ×¼',grp(m,x=>x===.25))}${mrow('Immune to',grp(m,x=>x===0))}
+    ${sel.map(t=>`<h3>Attacking with ${cap(t)}</h3>${mrow('Super effective',R(t).double_damage_to.map(x=>x.name))}${mrow('Not very effective',R(t).half_damage_to.map(x=>x.name))}${mrow('No effect',R(t).no_damage_to.map(x=>x.name))}`).join('')}
+    <p>${sel.map(t=>`<button class="ib" data-showtype="${t}">Show ${cap(t)}-type Pokémon</button>`).join(' ')}</p></div>`}
+  $('#grid').innerHTML=h;
+}
+let ST={},sst=0,sdone=0,CMP=[null,null];
+const STK={bst:-1,hp:0,atk:1,def:2,spa:3,spd:4,spe:5};
+const sv=(id,k)=>!ST[id]?-1:k==='bst'?ST[id].reduce((a,b)=>a+b,0):ST[id][STK[k]];
+function scanStats(){
+  if(sst)return;sst=1;
+  try{const c=JSON.parse(localStorage.getItem('statsv1')||'null');if(c&&c.n===all.length){ST=c.d;sst=2;sdone=c.n;return}}catch(e){}
+  let fails=0;
+  (async()=>{
+    for(let i=0;i<all.length;i+=25){
+      await Promise.all(all.slice(i,i+25).map(async p=>{try{const r=await fetch(API+'pokemon/'+p.id);if(!r.ok)throw 0;ST[p.id]=(await r.json()).stats.map(x=>x.base_stat)}catch(e){fails++}}));
+      sdone=i+25;if(tab==='mons'&&(i/25)%4===0)renderMons();
+    }
+    sst=2;sdone=all.length;
+    if(!fails)try{localStorage.setItem('statsv1',JSON.stringify({n:all.length,d:ST}))}catch(e){}
+    if(tab==='mons')renderMons();
+  })();
+}
+function toggleCmp(id){
+  const i=CMP.indexOf(id);
+  if(i>=0)CMP[i]=null;else if(!CMP[0])CMP[0]=id;else if(!CMP[1])CMP[1]=id;else CMP=[CMP[1],id];
+  if(tab==='compare')renderCompare();
+}
+async function renderCompare(){
+  const G=h=>$('#grid').innerHTML=h;
+  $('#count').textContent='Compare two Pokémon';
+  const pick=(a,b)=>`<div class="tpanel"><datalist id="cmpl">${all.map(p=>`<option value="${p.name}">`).join('')}</datalist><div class="row"><input type="search" id="ca" list="cmpl" placeholder="Pokémon A" value="${a||''}" style="flex:1;border:1px solid var(--line)"><input type="search" id="cb" list="cmpl" placeholder="Pokémon B" value="${b||''}" style="flex:1;border:1px solid var(--line)"></div><p class="num">Type a name, or tap ⇄ on any Pokémon’s page to add it here.</p></div>`;
+  if(!CMP[0]||!CMP[1])return G(pick()+'<div class="msg" style="grid-column:1/-1">Pick two Pokémon to compare.</div>');
+  G(pick()+'<div class="msg" style="grid-column:1/-1">Loading…</div>');
+  try{
+    const ps=await Promise.all(CMP.map(id=>get(API+'pokemon/'+id)));if(tab!=='compare')return;
+    const sh=$('#shiny').checked,st=ps.map(p=>p.stats.map(x=>x.base_stat)),tot=st.map(a=>a.reduce((x,y)=>x+y,0));
+    const row=(l,a,b,hi)=>`<div class="cr"><span class="${hi&&a>b?'win':''}">${a}</span><em>${l}</em><span class="${hi&&b>a?'win':''}">${b}</span></div>`;
+    const ty=ps.map(p=>p.types.slice().sort((a,b)=>a.slot-b.slot).map(t=>t.type.name));
+    G(pick(ps[0].name,ps[1].name)+`<div class="tpanel"><div class="cr" style="align-items:end">${ps.map((p,i)=>`<div><img src="${art(p.id,sh)}" alt="${cap(p.name)}" style="width:min(130px,100%)" onerror="this.src='${px(p.id,sh)}'"><p class="nm">${cap(p.name)}</p>${ty[i].map(pill).join('')}<br><button class="ib" data-go="${p.id}" style="margin-top:6px">View</button></div>`).join('<em></em>')}</div>
+      ${['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'].map((l,i)=>row(l,st[0][i],st[1][i],1)).join('')}${row('Total',tot[0],tot[1],1)}${row('Height',ps[0].height/10+' m',ps[1].height/10+' m',0)}${row('Weight',ps[0].weight/10+' kg',ps[1].weight/10+' kg',0)}
+      ${row('Abilities',ps[0].abilities.map(a=>cap(a.ability.name)).join(', '),ps[1].abilities.map(a=>cap(a.ability.name)).join(', '),0)}</div>`);
+  }catch(e){G(pick()+'<div class="msg" style="grid-column:1/-1">Could not load these Pokémon. Check your connection.</div>')}
+}
+$('#grid').addEventListener('change',e=>{
+  if(e.target.id!=='ca'&&e.target.id!=='cb')return;
+  const p=all.find(x=>x.name===e.target.value.trim().toLowerCase().replace(/ /g,'-'));
+  if(p){CMP[e.target.id==='ca'?0:1]=p.id;renderCompare()}
+});
+function copyText(t){
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{window.prompt('Copy this link:',t)});
+}
+function loadTeamHash(){
+  const ids=location.hash.slice(6).split(',').map(Number).filter(n=>n>=1&&(n<=all.length||n>10000)).slice(0,6);
+  if(ids.length){TEAM=ids;try{localStorage.setItem('dexteam',JSON.stringify(TEAM))}catch(e){}setTab('team')}
+  history.replaceState(null,'',location.pathname+location.search);
+}
+$('#exp').addEventListener('click',()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({fav:[...M.fav],caught:[...M.caught],team:TEAM},null,1)],{type:'application/json'}));
+  a.download='pokedex-data.json';document.body.appendChild(a);a.click();a.remove();
+});
+$('#impb').addEventListener('click',()=>$('#imp').click());
+$('#imp').addEventListener('change',async e=>{
+  try{const d=JSON.parse(await e.target.files[0].text());
+    M.fav=new Set(d.fav||[]);M.caught=new Set(d.caught||[]);TEAM=(d.team||[]).slice(0,6);saveM();
+    try{localStorage.setItem('dexteam',JSON.stringify(TEAM))}catch(x){}
+    render();
+  }catch(x){alert('That file could not be read.')}
+  e.target.value='';
+});
+(function(){
+  try{const t=localStorage.getItem('dextheme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+  $('#theme').addEventListener('click',()=>{
+    const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),n=cur==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=n;try{localStorage.setItem('dextheme',n)}catch(e){}
+  });
+})();
+let B=null;
+const rnd=()=>all[Math.floor(Math.random()*all.length)].id;
+const BAN=/^(hyper-beam|giga-impact|solar-beam|solar-blade|fly|dig|bounce|dive|razor-wind|sky-attack|skull-bash|freeze-shock|ice-burn|geomancy|meteor-beam|explosion|self-destruct|misty-explosion|mind-blown|memento|focus-punch|dream-eater|fake-out|first-impression|last-resort|belch|steel-roller|synchronoise|sucker-punch|future-sight|doom-desire|beak-blast|shell-trap|spit-up|struggle|shadow-force|phantom-force|roar-of-time|blast-burn|frenzy-plant|hydro-cannon|rock-wrecker|prismatic-laser|eternabeam|water-spout|eruption|dragon-energy|fling|natural-gift|trump-card)$/;
+const hpCol=r=>r>.5?'#3FA05A':r>.2?'#E8B02B':'#D6453D';
+const best=()=>{try{return +localStorage.getItem('dexbest')||0}catch(e){return 0}};
+async function mkF(id,L){
+  const p=await get(API+'pokemon/'+id),b=p.stats.map(x=>x.base_stat);
+  const st=b.map((v,i)=>Math.floor((2*v+31)*L/100)+(i?5:L+10));
+  const types=p.types.slice().sort((a,c)=>a.slot-c.slot).map(t=>t.type.name);
+  const pick=(meth,n)=>p.moves.map(m=>{const d=m.version_group_details.filter(x=>meth.includes(x.move_learn_method.name)&&x.level_learned_at<=L).pop();return d&&[d.level_learned_at,m.move.name]}).filter(Boolean).sort((a,c)=>c[0]-a[0]).map(x=>x[1]).filter(n=>!BAN.test(n)).slice(0,n);
+  let names=pick(['level-up'],10);if(names.length<6)names=[...new Set(names.concat(pick(['machine','tutor','egg'],8)))];
+  const mvs=(await Promise.all(names.map(n=>get(API+'move/'+n).catch(()=>null)))).filter(m=>m&&m.power&&m.damage_class.name!=='status')
+    .map(m=>({name:m.name,type:m.type.name,cls:m.damage_class.name,power:m.power,acc:m.accuracy||100,pp:Math.min(m.pp||10,20),prio:m.priority||0}));
+  const sc=m=>m.power*m.acc/100*(types.includes(m.type)?1.5:1),ch=[],cnt={};
+  mvs.sort((a,c)=>sc(c)-sc(a));
+  for(const m of mvs){if(ch.length>=4)break;if((cnt[m.type]||0)>=2)continue;cnt[m.type]=(cnt[m.type]||0)+1;ch.push(m)}
+  for(const m of mvs){if(ch.length>=4)break;if(!ch.includes(m))ch.push(m)}
+  if(!ch.length)ch.push({name:'struggle',type:'normal',cls:'physical',power:50,acc:100,pp:99,prio:0});
+  ch.forEach(m=>m.mx=m.pp);
+  return {id:p.id,name:p.name,types,st,hp:st[0],mx:st[0],lv:L,moves:ch};
+}
+function calc(a,d,m){
+  const A=m.cls==='special'?a.st[3]:a.st[1],D=m.cls==='special'?d.st[4]:d.st[2],e=matchups(d.types).m[m.type];
+  return {base:((2*a.lv/5+2)*m.power*A/D/50+2)*(a.types.includes(m.type)?1.5:1)*e,e};
+}
+function attack(a,d,m,out){
+  out.push(`${cap(a.name)} used ${cap(m.name)}!`);m.pp=Math.max(0,m.pp-1);
+  if(Math.random()*100>m.acc){out.push('It missed!');return}
+  const {base,e}=calc(a,d,m);
+  if(!e){out.push(`It doesn’t affect ${cap(d.name)}…`);return}
+  const crit=Math.random()<1/16,dm=Math.max(1,Math.floor(base*(crit?1.5:1)*(.85+Math.random()*.15)));
+  d.hp=Math.max(0,d.hp-dm);
+  if(crit)out.push('A critical hit!');
+  if(e>1)out.push('It’s super effective!');else if(e<1)out.push('It’s not very effective…');
+  if(!d.hp)out.push(`${cap(d.name)} fainted!`);
+}
+const STRUGGLE=()=>({name:'struggle',type:'normal',cls:'physical',power:50,acc:100,pp:99,mx:99,prio:0});
+function cpuPick(O,P){
+  const u=O.moves.filter(m=>m.pp>0);if(!u.length)return STRUGGLE();
+  if(Math.random()<.15)return u[Math.floor(Math.random()*u.length)];
+  return u.map(m=>[calc(O,P,m).base*m.acc/100,m]).sort((a,c)=>c[0]-a[0])[0][1];
+}
+async function playTurn(act){
+  if(B.busy||B.over)return;B.busy=true;
+  const out=[],P=B.p[B.pi],O=B.o[B.oi],om=cpuPick(O,P);
+  if(act.sw!=null){B.pi=act.sw;out.push(`Go, ${cap(B.p[B.pi].name)}!`);attack(O,B.p[B.pi],om,out)}
+  else{
+    const pm=act.mv<0?STRUGGLE():P.moves[act.mv];
+    const pf=pm.prio!==om.prio?pm.prio>om.prio:P.st[5]!==O.st[5]?P.st[5]>O.st[5]:Math.random()<.5;
+    for(const [a,d,m] of (pf?[[P,O,pm],[O,P,om]]:[[O,P,om],[P,O,pm]]))if(a.hp>0&&d.hp>0)attack(a,d,m,out);
+  }
+  B.log=out;
+  if(B.o[B.oi].hp<=0){
+    const ni=B.o.findIndex(x=>x.hp>0);
+    if(ni>=0){B.oi=ni;out.push(`Opponent sends out ${cap(B.o[ni].name)}!`)}
+    else if(B.mode==='g'){
+      B.streak++;out.push(`Round ${B.streak} won! Your team recovers a little.`);
+      B.p.forEach(x=>{if(x.hp>0)x.hp=Math.min(x.mx,x.hp+Math.ceil(x.mx*.3))});
+      try{if(B.streak>best())localStorage.setItem('dexbest',B.streak)}catch(e){}
+      drawBattle();
+      try{B.o=[await mkF(rnd(),Math.min(100,B.lvl+Math.floor(B.streak/3)*5))];B.oi=0;out.push(`A new opponent appears: ${cap(B.o[0].name)}!`)}catch(e){B.over='Could not load the next opponent. Check your connection.'}
+    }else B.over='win';
+  }
+  if(!B.over&&B.p[B.pi].hp<=0){if(B.p.some(x=>x.hp>0))B.need='switch';else B.over='lose'}
+  B.busy=false;drawBattle();
+}
+function drawBattle(){
+  if(tab!=='battle')return;
+  const P=B.p[B.pi],O=B.o[B.oi],G=h=>$('#grid').innerHTML=`<div class="tpanel">${h}</div>`;
+  const bar=f=>`<div class="hpb"><u style="width:${f.hp/f.mx*100}%;background:${hpCol(f.hp/f.mx)}"></u></div><span class="num">${f.hp}/${f.mx} HP · Lv ${f.lv}</span>`;
+  const dots=a=>a.length>1?a.map(x=>`<span style="opacity:${x.hp?1:.25}">●</span>`).join(''):'';
+  const head=`<div class="bgrid"><div class="tcard"><div class="num">Opponent ${dots(B.o)}</div><img src="${art(O.id)}" alt="" onerror="this.src='${px(O.id)}'"><p class="nm">${cap(O.name)}</p>${O.types.map(pill).join('')}${bar(O)}</div>
+    <div class="tcard"><div class="num">You ${dots(B.p)}</div><img src="${SPR}back/${P.id}.png" alt="" style="width:128px;height:128px;image-rendering:pixelated" onerror="this.src='${px(P.id)}'"><p class="nm">${cap(P.name)}</p>${P.types.map(pill).join('')}${bar(P)}</div></div>
+    <div class="blog">${B.log.join('<br>')}</div>`;
+  if(B.over){
+    const t=B.over==='win'?'You won!':B.over==='lose'?(B.mode==='g'?`You were defeated after ${B.streak} win${B.streak===1?'':'s'}. Best streak: ${best()}`:'You lost…'):B.over;
+    return G(head+`<h3>${t}</h3><button class="ib" data-b="quit">New battle</button>`);
+  }
+  const mv=B.need?'':`<h3>Choose a move</h3><div class="bgrid">${P.moves.map((m,i)=>`<button class="mvbtn" data-b="move" data-i="${i}" ${m.pp<=0?'disabled':''}><b>${cap(m.name)}</b><br>${pill(m.type)}<span class="num"> ${cap(m.cls)} · ${m.power} pwr · ${m.acc}% · PP ${m.pp}/${m.mx}</span></button>`).join('')}</div>${P.moves.every(m=>m.pp<=0)?'<button class="mvbtn" data-b="move" data-i="-1">Struggle</button>':''}`;
+  const sw=B.p.length>1?`<h3>${B.need?'Choose your next Pokémon':'Switch Pokémon (uses your turn)'}</h3><div class="bgrid">${B.p.map((x,i)=>`<button class="mvbtn" data-b="switch" data-i="${i}" ${x.hp<=0||i===B.pi?'disabled':''}><img src="${px(x.id)}" alt="" style="width:36px;height:36px;vertical-align:middle;image-rendering:pixelated"> ${cap(x.name)}<br><span class="num">${x.hp}/${x.mx} HP</span></button>`).join('')}</div>`:'';
+  G(head+mv+sw+`<p><button class="ib" data-b="quit">Forfeit</button>${B.mode==='g'?` <span class="num">Streak ${B.streak} · Best ${best()}</span>`:''}</p>`);
+}
+function renderBattle(){
+  $('#count').textContent='Battle simulator (simplified)';
+  if(B)return drawBattle();
+  $('#grid').innerHTML=`<div class="tpanel"><h3>Battle simulator (simplified version)</h3>
+    <p class="num">A simplified battle using real stats, types and moves. Only damaging moves are used, with no abilities, held items, status conditions, weather or Mega Evolution. Pokémon have perfect IVs, no EVs, and use their four strongest moves for their level.</p>
+    <datalist id="bpl">${all.map(p=>`<option value="${p.name}">`).join('')}</datalist>
+    <div class="row"><span>Mode</span><select id="bm" style="padding:6px"><option value="1">1v1</option><option value="3">3v3</option><option value="6">6v6</option><option value="g">Gauntlet (endless streak)</option></select></div>
+    <div class="row"><span>Your team</span><select id="bs" style="padding:6px"><option value="team">My Team (filled with random)</option><option value="rand">Random</option></select></div>
+    <div class="row"><span>Level</span><select id="bl" style="padding:6px"><option>50</option><option>100</option><option>25</option></select></div>
+    <div class="row"><span>Lead (optional)</span><input id="bp" list="bpl" placeholder="Pokémon name" style="padding:6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#101828"></div>
+    <p class="num">Gauntlet: your whole team (up to 6) faces one random opponent at a time, recovers 30% HP after each win, and opponents get stronger every 3 wins. Your best streak is saved.</p>
+    <button class="ib" data-b="go">Start battle</button></div>`;
+}
+async function startBattle(){
+  const mode=$('#bm').value,N=mode==='g'?6:+mode,L=+$('#bl').value;
+  let mine=$('#bs').value==='team'?TEAM.slice(0,N):[];
+  const lead=all.find(x=>x.name===($('#bp').value||'').trim().toLowerCase().replace(/ /g,'-'));
+  if(lead)mine=[lead.id,...mine.filter(i=>i!==lead.id)].slice(0,N);
+  while(mine.length<N)mine.push(rnd());
+  $('#grid').innerHTML='<div class="tpanel"><div class="msg">Preparing the battle… loading moves.</div></div>';
+  try{
+    const [p,o]=await Promise.all([Promise.all(mine.map(i=>mkF(i,L))),Promise.all(Array.from({length:mode==='g'?1:N},()=>mkF(rnd(),L)))]);
+    B={p,o,pi:0,oi:0,log:['The battle begins!'],mode,lvl:L,streak:0,need:null,busy:false,over:null};
+    drawBattle();
+  }catch(e){$('#grid').innerHTML='<div class="tpanel"><div class="msg">Could not prepare the battle. Check your connection.</div><button class="ib" data-b="quit">Back</button></div>'}
+}
+function battleClick(b,i){
+  if(b==='go')return startBattle();
+  if(b==='quit'){B=null;return renderBattle()}
+  if(!B||B.busy||B.over)return;
+  if(b==='move')return playTurn({mv:+i});
+  if(b==='switch'){
+    if(B.need){B.pi=+i;B.need=null;B.log=[`Go, ${cap(B.p[B.pi].name)}!`];return drawBattle()}
+    return playTurn({sw:+i});
+  }
+}
+let DEXN={};
+$('#fd').addEventListener('change',async()=>{const v=$('#fd').value;DEXN={};
+  if(v){try{(await get(API+'pokedex/'+v)).pokemon_entries.forEach(e=>DEXN[idOf(e.pokemon_species.url)]=e.entry_number)}catch(e){$('#fd').value=''}}
+  if(tab==='mons')renderMons()});
+const REG={kanto:['red','blue','yellow','firered','leafgreen','lets-go-pikachu','lets-go-eevee'],johto:['gold','silver','crystal','heartgold','soulsilver'],hoenn:['ruby','sapphire','emerald','omega-ruby','alpha-sapphire'],sinnoh:['diamond','pearl','platinum','brilliant-diamond','shining-pearl'],unova:['black','white','black-2','white-2'],kalos:['x','y'],alola:['sun','moon','ultra-sun','ultra-moon'],galar:['sword','shield'],hisui:['legends-arceus'],paldea:['scarlet','violet']};
+const SPARSE=['lets-go-pikachu','lets-go-eevee','sword','shield','brilliant-diamond','shining-pearl','legends-arceus','scarlet','violet'];
+function fillVers(){$('#fw').innerHTML='<option value="">All games</option>'+REG[$('#fm2').value].map(v=>`<option value="${v}">${vname(v)}</option>`).join('')}
+fillVers();
+$('#fm2').addEventListener('change',()=>{fillVers();render()});
+const lk=n=>/route/.test(n)?'route':/(city|town|village)/.test(n)?'town':'other';
+async function renderMaps(){
+  const rg=$('#fm2').value,q=$('#q').value.trim().toLowerCase().replace(/ /g,'-'),fl=$('#fl').value;
+  $('#count').textContent='Loading locations…';
+  try{const r=await get(API+'region/'+rg);if(tab!=='maps')return;
+    const l=r.locations.filter(x=>x.name.includes(q)&&(!fl||lk(x.name)===fl));
+    $('#count').textContent=`${l.length} locations in ${cap(rg)}`;
+    $('#grid').innerHTML=l.length?l.map(x=>`<button class="card tx" data-loc="${x.name}"><div>${cap(x.name.replace(new RegExp('^'+rg+'-'),''))}</div><span class="chip">${{route:'Route',town:'City / Town',other:'Area'}[lk(x.name)]}</span></button>`).join(''):'<div class="msg">No locations match.</div>';
+  }catch(e){$('#grid').innerHTML='';$('#count').innerHTML='Could not load this region. <button class="ib" id="retry">Retry</button>'}
+}
+function areaHtml(a,v,vs){
+  const by={};
+  a.pokemon_encounters.forEach(pe=>{const id=idOf(pe.pokemon.url);pe.version_details.forEach(vd=>{vs.add(vd.version.name);if(v&&vd.version.name!==v)return;
+    const o=by[id]=by[id]||{n:pe.pokemon.name,m:new Set(),lo:99,hi:0,ch:0};
+    vd.encounter_details.forEach(d=>{o.m.add(d.method.name);o.lo=Math.min(o.lo,d.min_level);o.hi=Math.max(o.hi,d.max_level)});o.ch=Math.max(o.ch,vd.max_chance)})});
+  const ids=Object.keys(by).filter(i=>+i<=all.length).sort((x,y)=>x-y);
+  return ids.length?`<div class="evo" style="flex-wrap:wrap;align-items:flex-start">${ids.map(id=>{const o=by[id];return `<button class="ev" data-go="${id}"><img src="${px(id)}" alt="" loading="lazy">${cap(o.n)}<br><span class="num">${[...o.m].map(cap).join(', ')}<br>Lv ${o.lo}${o.hi>o.lo?'–'+o.hi:''} · ${o.ch}%</span></button>`}).join('')}</div>`:'<span class="num">No wild encounters recorded.</span>';
+}
+async function showArea(n){
+  if(!$('#dlg').open)$('#dlg').showModal();$('#dc').innerHTML='<div class="msg">Loading…</div>';
+  try{showLoc((await get(API+'location-area/'+n)).location.name)}catch(e){shell('Something went wrong','','<div class="msg">Could not load this location.</div>')}
+}
+async function showLoc(n){
+  if(!$('#dlg').open)$('#dlg').showModal();$('#dc').innerHTML='<div class="msg">Loading…</div>';
+  try{const loc=await get(API+'location/'+n);
+    if(tab!=='maps')setTab('maps');
+    const rg=loc.region&&loc.region.name;if(rg&&REG[rg]&&$('#fm2').value!==rg){$('#fm2').value=rg;fillVers();renderMaps()}
+    const v=$('#fw').value,areas=await Promise.all(loc.areas.map(a=>get(a.url))),vs=new Set();
+    const body=areas.map(a=>{const t=cap(a.name.replace(new RegExp('^'+n+'-?'),'').replace(/-?area$/,''))||'Main area';return `<h3>${t}</h3>${areaHtml(a,v,vs)}`}).join('')||'<div class="msg">No areas recorded for this place.</div>';
+    const gl=[...vs].sort((a,b)=>(VORDER.indexOf(a)+1||99)-(VORDER.indexOf(b)+1||99));
+    shell(cap(n.replace(new RegExp('^'+(rg||'x')+'-'),'')),(rg?cap(rg)+' · ':'')+(v?vname(v):'All games'),
+      `${v&&SPARSE.includes(v)?'<p class="num">PokeAPI has little or no wild encounter data for this game, so this list may be empty.</p>':''}${gl.length?`<div>${gl.map(gb).join('')}</div>`:''}${body}`);
+  }catch(e){shell('Something went wrong','','<div class="msg">Could not load this location. Check your connection and try again.</div>')}
 }
 init();
 </script>
